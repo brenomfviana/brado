@@ -30,6 +30,10 @@ impl Document for Cns {
     const NAME: &'static str = "CNS";
     const SIZE: usize = CNS_SIZE;
 
+    /// Verifica se `doc` é um CNS válido, com ou sem máscara.
+    ///
+    /// A validação segue as regras do primeiro dígito (casos iniciados em `1`/`2`
+    /// ou em `7`/`8`/`9`) e retorna `false` para formatos/checksum inválidos.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -46,11 +50,13 @@ impl Document for Cns {
         validate_checksum(&digits)
     }
 
+    /// Verifica se `doc` é um CNS sem máscara (15 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CNS_SIZE
             && get_digits(doc, to_decimal).len() == CNS_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de CNS (`XXX XXXX XXXX XXXX`).
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -64,6 +70,9 @@ impl Document for Cns {
             && symbols[2] == (13, ' ')
     }
 
+    /// Aplica a máscara de CNS (`XXX XXXX XXXX XXXX`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as CNS!");
@@ -80,6 +89,7 @@ impl Document for Cns {
         Ok(masked_doc)
     }
 
+    /// Gera um CNS válido aleatório, sem máscara.
     fn generate() -> String {
         let first_digit: u16 =
             random_element_from_vector(&valid_first_digits());
@@ -98,6 +108,7 @@ impl Document for Cns {
             .concat()
     }
 
+    /// Gera um CNS válido aleatório, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CNS!")
     }
