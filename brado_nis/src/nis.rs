@@ -29,6 +29,10 @@ impl Document for Nis {
     const NAME: &'static str = "NIS";
     const SIZE: usize = NIS_SIZE;
 
+    /// Verifica se `doc` é um NIS/NIT/PIS/PASEP válido, com ou sem máscara.
+    ///
+    /// Retorna `false` para formatos inválidos, sequência repetida ou dígito
+    /// verificador incorreto.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -47,11 +51,13 @@ impl Document for Nis {
         d11 == digits[10]
     }
 
+    /// Verifica se `doc` é um NIS/NIT/PIS/PASEP sem máscara (11 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == NIS_SIZE
             && get_digits(doc, to_decimal).len() == NIS_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de NIS/NIT/PIS/PASEP (`XXX.XXXXX.XX-X`).
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -65,6 +71,9 @@ impl Document for Nis {
             && symbols[2] == (12, '-')
     }
 
+    /// Aplica a máscara de NIS/NIT/PIS/PASEP (`XXX.XXXXX.XX-X`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err(
@@ -83,6 +92,7 @@ impl Document for Nis {
         Ok(masked_doc)
     }
 
+    /// Gera um NIS/NIT/PIS/PASEP válido aleatório, sem máscara.
     fn generate() -> String {
         let mut nis: Vec<u16> = random_decimal_vector(10);
         nis.push(generate_check_digit(&nis));
@@ -93,6 +103,7 @@ impl Document for Nis {
             .concat()
     }
 
+    /// Gera um NIS/NIT/PIS/PASEP válido aleatório, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid NIS/NIT/PIS/PASEP!")
     }
