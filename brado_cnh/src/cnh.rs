@@ -99,6 +99,13 @@ impl Document for Cnh {
     }
 }
 
+/// Gera os dois dígitos verificadores da CNH.
+///
+/// O cálculo do primeiro dígito é feito a partir dos 9 primeiros dígitos. O
+/// cálculo do segundo dígito usa o fator de desconto (`dsc`) produzido pelo
+/// primeiro cálculo do primeiro dígito.
+///
+/// Retorna o par de dígitos verificadores `(d10, d11)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let (d10, dsc): (u16, u16) = generate_first_digit(doc_slice);
     let d11: u16 = generate_second_digit(doc_slice, dsc);
@@ -106,6 +113,26 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     (d10, d11)
 }
 
+/// Calcula o primeiro dígito verificador da CNH (`d10`) e o fator de desconto (`dsc`).
+///
+/// A partir dos 9 primeiros dígitos (`doc_slice[0..9]`), calcula-se a soma
+/// ponderada com pesos decrescentes de `9` a `1`, conforme a posição (índice
+/// `i` de 0 a 8):
+///
+/// - peso da posição `i`: `9 - i` (ou seja, `9, 8, 7, 6, 5, 4, 3, 2, 1`);
+/// - `soma = Σ (dígito_i * (9 - i))`;
+/// - `resto = soma % 11`.
+///
+/// O resultado é definido a partir de `resto`:
+/// - se `resto >= 10`: retorna `(d10, dsc) = (0, 2)`;
+/// - caso contrário: retorna `(d10, dsc) = (resto, 0)`.
+///
+/// O fator `dsc` (desconto) não faz parte do número da CNH; ele é usado apenas
+/// no cálculo do segundo dígito verificador.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 9 primeiros dígitos da CNH.
 fn generate_first_digit(doc_slice: &[u16]) -> (u16, u16) {
     let sum: u16 = doc_slice
         .iter()
@@ -121,6 +148,30 @@ fn generate_first_digit(doc_slice: &[u16]) -> (u16, u16) {
     }
 }
 
+/// Calcula o segundo dígito verificador da CNH (`d11`).
+///
+/// A partir dos 9 primeiros dígitos (`doc_slice[0..9]`) e do fator de
+/// desconto `dsc` obtido em [`generate_first_digit`], calcula-se a soma
+/// ponderada com pesos crescentes de `1` a `9`:
+///
+/// - peso da posição `i` (1-based, de 1 a 9): `i`
+///   (ou seja, `1, 2, 3, 4, 5, 6, 7, 8, 9` sobre `doc_slice[0..8]`);
+/// - `soma = Σ (dígito_(i-1) * i)`;
+/// - `resto = soma % 11`.
+///
+/// Em seguida aplica-se o desconto `dsc` ao resto:
+/// - se `resto >= dsc`: `valor = resto - dsc`;
+/// - caso contrário: `valor = 11 + resto - dsc` (ajuste para evitar valor
+///   negativo).
+///
+/// O dígito verificador retornado é:
+/// - `0`, quando `valor >= 10`;
+/// - `valor`, caso contrário.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 9 primeiros dígitos da CNH.
+/// * `dsc` - Fator de desconto produzido por [`generate_first_digit`].
 fn generate_second_digit(
     doc_slice: &[u16],
     dsc: u16,
