@@ -29,10 +29,15 @@ impl Document for Nis {
     const NAME: &'static str = "NIS";
     const SIZE: usize = NIS_SIZE;
 
-    /// Verifica se `doc` é um NIS/NIT/PIS/PASEP válido, com ou sem máscara.
+    /// Verifica se um documento é um NIS/NIT/PIS/PASEP válido.
     ///
-    /// Retorna `false` para formatos inválidos, sequência repetida ou dígito
-    /// verificador incorreto.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a validar, com ou sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` for um NIS/NIT/PIS/PASEP válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -51,13 +56,29 @@ impl Document for Nis {
         d11 == digits[10]
     }
 
-    /// Verifica se `doc` é um NIS/NIT/PIS/PASEP sem máscara (11 dígitos).
+    /// Verifica se um documento está no formato sem máscara (bare) de NIS/NIT/PIS/PASEP.
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato sem máscara (11 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == NIS_SIZE
             && get_digits(doc, to_decimal).len() == NIS_SIZE
     }
 
-    /// Verifica se `doc` está no formato mascarado de NIS/NIT/PIS/PASEP (`XXX.XXXXX.XX-X`).
+    /// Verifica se um documento está no formato mascarado de NIS/NIT/PIS/PASEP (`XXX.XXXXX.XX-X`).
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato mascarado de NIS/NIT/PIS/PASEP; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -71,9 +92,19 @@ impl Document for Nis {
             && symbols[2] == (12, '-')
     }
 
-    /// Aplica a máscara de NIS/NIT/PIS/PASEP (`XXX.XXXXX.XX-X`) a um documento sem máscara.
+    /// Aplica a máscara de NIS/NIT/PIS/PASEP a um documento sem máscara.
     ///
-    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `Ok(String)` com o documento mascarado.
+    ///
+    /// # Erros
+    ///
+    /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err(
@@ -93,6 +124,10 @@ impl Document for Nis {
     }
 
     /// Gera um NIS/NIT/PIS/PASEP válido aleatório, sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
         let mut nis: Vec<u16> = random_decimal_vector(10);
         nis.push(generate_check_digit(&nis));
@@ -104,6 +139,10 @@ impl Document for Nis {
     }
 
     /// Gera um NIS/NIT/PIS/PASEP válido aleatório, com máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid NIS/NIT/PIS/PASEP!")
     }
@@ -125,6 +164,11 @@ impl Document for Nis {
 /// # Argumentos
 ///
 /// * `doc_slice` - Fatia com os 10 primeiros dígitos do NIS/NIT/PIS/PASEP.
+///
+/// # Retorno
+///
+/// Retorna o dígito verificador calculado (`11 - resto` quando `resto >= 2`;
+/// caso contrário, `0`).
 fn generate_check_digit(doc_slice: &[u16]) -> u16 {
     let multipliers: Vec<u16> = vec![3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
