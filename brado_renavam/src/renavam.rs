@@ -89,6 +89,22 @@ impl Document for Renavam {
     }
 }
 
+/// Calcula o dígito verificador do RENAVAM pelo método módulo 11.
+///
+/// A partir dos 10 primeiros dígitos (`doc_slice[0..10]`), aplica-se uma soma
+/// ponderada com multiplicadores fixos, na ordem das posições:
+///
+/// - multiplicadores: `[3, 2, 9, 8, 7, 6, 5, 4, 3, 2]`;
+/// - `soma = Σ (dígito_i * multiplicador_i)`;
+/// - `resto = (soma * 10) % 11`.
+///
+/// O dígito verificador retornado é:
+/// - `0`, quando `resto == 10`;
+/// - `resto`, nos demais casos.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 10 primeiros dígitos do RENAVAM.
 fn generate_check_digit(doc_slice: &[u16]) -> u16 {
     let multipliers: [u16; 10] = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
