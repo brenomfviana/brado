@@ -29,9 +29,15 @@ impl Document for Certidao {
     const NAME: &'static str = "Certidão";
     const SIZE: usize = CERTIDAO_SIZE;
 
-    /// Verifica se `doc` é uma Certidão válida, com ou sem máscara.
+    /// Verifica se um documento é uma Certidão válido.
     ///
-    /// Retorna `false` para formatos inválidos ou dígitos verificadores incorretos.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a validar, com ou sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` for uma Certidão válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -50,13 +56,29 @@ impl Document for Certidao {
         (d30, d31) == (digits[30], digits[31])
     }
 
-    /// Verifica se `doc` é uma Certidão sem máscara (32 dígitos).
+    /// Verifica se um documento está no formato sem máscara (bare) de Certidão.
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato sem máscara (32 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CERTIDAO_SIZE
             && get_digits(doc, to_decimal).len() == CERTIDAO_SIZE
     }
 
-    /// Verifica se `doc` está no formato mascarado de Certidão.
+    /// Verifica se um documento está no formato mascarado de Certidão.
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato mascarado de Certidão; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -77,7 +99,17 @@ impl Document for Certidao {
 
     /// Aplica a máscara de Certidão a um documento sem máscara.
     ///
-    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `Ok(String)` com o documento mascarado.
+    ///
+    /// # Erros
+    ///
+    /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as Certidão!");
@@ -100,6 +132,10 @@ impl Document for Certidao {
     }
 
     /// Gera uma Certidão válida aleatória, sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
         let mut certidao: Vec<u16> = random_decimal_vector(30);
         certidao.push(generate_digit(&certidao));
@@ -113,6 +149,10 @@ impl Document for Certidao {
     }
 
     /// Gera uma Certidão válida aleatória, com máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid Certidão!")
     }
@@ -120,9 +160,15 @@ impl Document for Certidao {
 
 /// Gera os dois dígitos verificadores da Certidão.
 ///
-/// O primeiro dígito é gerado a partir dos 30 primeiros dígitos do documento e
-/// em seguida o segundo dígito é gerado a partir dos 31 primeiros dígitos do
-/// documento.
+/// O primeiro dígito (`d30`) é calculado a partir dos 30 primeiros dígitos do
+/// documento; o segundo (`d31`) é calculado a partir desses 30 dígitos
+/// acrescidos de `d30`.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 30 primeiros dígitos da certidão.
+///
+/// # Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d30, d31)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -153,6 +199,11 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 ///
 /// * `doc_slice` - Fatia com os dígitos base usados no cálculo (por exemplo,
 ///   os 30 dígitos iniciais da certidão, ou esses 30 acrescidos de `d30`).
+///
+/// # Retorno
+///
+/// Retorna o dígito verificador calculado (`1` quando o resto é 10; caso
+/// contrário, o resto `0..=9`).
 fn generate_digit(doc_slice: &[u16]) -> u16 {
     let mut multiplier: u16 = 32 - (doc_slice.len() as u16);
 

@@ -30,10 +30,15 @@ impl Document for Cns {
     const NAME: &'static str = "CNS";
     const SIZE: usize = CNS_SIZE;
 
-    /// Verifica se `doc` é um CNS válido, com ou sem máscara.
+    /// Verifica se um documento é um CNS válido.
     ///
-    /// A validação segue as regras do primeiro dígito (casos iniciados em `1`/`2`
-    /// ou em `7`/`8`/`9`) e retorna `false` para formatos/checksum inválidos.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a validar, com ou sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` for um CNS válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -50,13 +55,29 @@ impl Document for Cns {
         validate_checksum(&digits)
     }
 
-    /// Verifica se `doc` é um CNS sem máscara (15 dígitos).
+    /// Verifica se um documento está no formato sem máscara (bare) de CNS.
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato sem máscara (15 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CNS_SIZE
             && get_digits(doc, to_decimal).len() == CNS_SIZE
     }
 
-    /// Verifica se `doc` está no formato mascarado de CNS (`XXX XXXX XXXX XXXX`).
+    /// Verifica se um documento está no formato mascarado de CNS (`XXX XXXX XXXX XXXX`).
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato mascarado de CNS; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -70,9 +91,19 @@ impl Document for Cns {
             && symbols[2] == (13, ' ')
     }
 
-    /// Aplica a máscara de CNS (`XXX XXXX XXXX XXXX`) a um documento sem máscara.
+    /// Aplica a máscara de CNS a um documento sem máscara.
     ///
-    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `Ok(String)` com o documento mascarado.
+    ///
+    /// # Erros
+    ///
+    /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as CNS!");
@@ -90,6 +121,10 @@ impl Document for Cns {
     }
 
     /// Gera um CNS válido aleatório, sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
         let first_digit: u16 =
             random_element_from_vector(&valid_first_digits());
@@ -109,6 +144,10 @@ impl Document for Cns {
     }
 
     /// Gera um CNS válido aleatório, com máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CNS!")
     }
@@ -120,11 +159,21 @@ impl Document for Cns {
 /// correspondem ao primeiro caso de validação/geração (com 4 dígitos
 /// verificadores derivados); `7`, `8` e `9` correspondem ao segundo caso
 /// (checksum global múltiplo de 11).
+///
+/// # Retorno
+///
+/// Retorna um `Vec<u16>` com os primeiros dígitos válidos.
 fn valid_first_digits() -> Vec<u16> {
     vec![1, 2, 7, 8, 9]
 }
 
 /// Indica se o primeiro dígito informado é válido para um CNS.
+///
+/// # Argumentos
+///
+/// * `digit` - Referência ao primeiro dígito do CNS.
+///
+/// # Retorno
 ///
 /// Retorna `true` quando `digit` pertence a [`valid_first_digits`]
 /// (`1, 2, 7, 8, 9`); caso contrário, `false`.
@@ -134,8 +183,16 @@ fn is_first_digit_valid(digit: &u16) -> bool {
 
 /// Indica se o primeiro dígito informado é inválido para um CNS.
 ///
-/// É a negação de [`is_first_digit_valid`]: retorna `true` quando `digit`
-/// não pertence ao conjunto de primeiros dígitos válidos.
+/// É a negação de [`is_first_digit_valid`].
+///
+/// # Argumentos
+///
+/// * `digit` - Referência ao primeiro dígito do CNS.
+///
+/// # Retorno
+///
+/// Retorna `true` quando `digit` não pertence ao conjunto de primeiros
+/// dígitos válidos; caso contrário, `false`.
 fn is_first_digit_invalid(digit: &u16) -> bool {
     !is_first_digit_valid(digit)
 }
@@ -157,6 +214,10 @@ fn is_first_digit_invalid(digit: &u16) -> bool {
 /// # Argumentos
 ///
 /// * `doc_slice` - Fatia com os 15 dígitos do CNS.
+///
+/// # Retorno
+///
+/// Retorna `true` se o checksum do CNS for válido; caso contrário, `false`.
 fn validate_checksum(doc_slice: &[u16]) -> bool {
     if [1, 2].contains(&doc_slice[0]) {
         let check_digits: Vec<u16> =
@@ -184,6 +245,10 @@ fn validate_checksum(doc_slice: &[u16]) -> bool {
 /// # Argumentos
 ///
 /// * `doc_slice` - Fatia de dígitos do CNS (prefixo ou documento completo).
+///
+/// # Retorno
+///
+/// Retorna a soma ponderada `Σ (dígito_i * (15 - i))`.
 fn cns_sum(doc_slice: &[u16]) -> u16 {
     doc_slice
         .iter()
@@ -210,6 +275,10 @@ fn cns_sum(doc_slice: &[u16]) -> u16 {
 /// # Argumentos
 ///
 /// * `doc_slice` - Prefixo de 11 dígitos do CNS (primeiro dígito + 10 dígitos).
+///
+/// # Retorno
+///
+/// Retorna um vetor com os 4 dígitos verificadores finais do CNS (primeiro caso).
 fn generate_last_four_digits(doc_slice: &[u16]) -> Vec<u16> {
     let mut checksum: u16 = cns_sum(doc_slice);
 
@@ -245,6 +314,10 @@ fn generate_last_four_digits(doc_slice: &[u16]) -> Vec<u16> {
 /// # Argumentos
 ///
 /// * `first_digit` - Primeiro dígito do CNS (`1` ou `2`).
+///
+/// # Retorno
+///
+/// Retorna um `Vec<u16>` com os 15 dígitos de um CNS válido do primeiro caso.
 fn generate_first_case(first_digit: u16) -> Vec<u16> {
     let mut cns: Vec<u16> = vec![first_digit];
     cns.extend_from_slice(&random_decimal_vector(10));
@@ -272,6 +345,10 @@ fn generate_first_case(first_digit: u16) -> Vec<u16> {
 /// # Argumentos
 ///
 /// * `first_digit` - Primeiro dígito do CNS (`7`, `8` ou `9`).
+///
+/// # Retorno
+///
+/// Retorna um `Vec<u16>` com os 15 dígitos de um CNS válido do segundo caso.
 fn generate_second_case(first_digit: u16) -> Vec<u16> {
     let mut cns: Vec<u16> = vec![first_digit];
     cns.extend_from_slice(&random_decimal_vector(14));

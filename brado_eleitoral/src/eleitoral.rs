@@ -30,9 +30,15 @@ impl Document for Eleitoral {
     const NAME: &'static str = "Título Eleitoral";
     const SIZE: usize = ELEITORAL_SIZE;
 
-    /// Verifica se `doc` é um Título Eleitoral válido, com ou sem máscara.
+    /// Verifica se um documento é um Título Eleitoral válido.
     ///
-    /// Retorna `false` para formatos inválidos ou dígitos verificadores incorretos.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a validar, com ou sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` for um Título Eleitoral válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -51,13 +57,29 @@ impl Document for Eleitoral {
         (d11, d12) == (digits[10], digits[11])
     }
 
-    /// Verifica se `doc` é um Título Eleitoral sem máscara (12 dígitos).
+    /// Verifica se um documento está no formato sem máscara (bare) de Título Eleitoral.
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato sem máscara (12 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == ELEITORAL_SIZE
             && get_digits(doc, to_decimal).len() == ELEITORAL_SIZE
     }
 
-    /// Verifica se `doc` está no formato mascarado de Título Eleitoral (`XXXX XXXX XXXX`).
+    /// Verifica se um documento está no formato mascarado de Título Eleitoral (`XXXX XXXX XXXX`).
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato mascarado de Título Eleitoral; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -69,9 +91,19 @@ impl Document for Eleitoral {
         symbols[0] == (4, ' ') && symbols[1] == (9, ' ')
     }
 
-    /// Aplica a máscara de Título Eleitoral (`XXXX XXXX XXXX`) a um documento sem máscara.
+    /// Aplica a máscara de Título Eleitoral a um documento sem máscara.
     ///
-    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `Ok(String)` com o documento mascarado.
+    ///
+    /// # Erros
+    ///
+    /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err(
@@ -86,6 +118,10 @@ impl Document for Eleitoral {
     }
 
     /// Gera um Título Eleitoral válido aleatório, sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
         let mut eleitoral: Vec<u16> = random_decimal_vector(8);
         eleitoral.extend(generate_state_identifier());
@@ -103,6 +139,10 @@ impl Document for Eleitoral {
     }
 
     /// Gera um Título Eleitoral válido aleatório, com máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid Título Eleitoral!")
     }
@@ -110,8 +150,14 @@ impl Document for Eleitoral {
 
 /// Gera os dois dígitos verificadores do Título Eleitoral.
 ///
-/// Usa os 8 dígitos do número sequencial para o primeiro dígito e o
-/// identificador de UF com o primeiro dígito para o segundo.
+/// Calcula `d11` a partir dos 8 dígitos do número sequencial e `d12` a partir
+/// do identificador de UF (2 dígitos) combinado com `d11`.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 10 primeiros dígitos do título (sequencial + UF).
+///
+/// # Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d11, d12)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -138,6 +184,11 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 /// # Argumentos
 ///
 /// * `doc_slice` - Fatia com os 8 dígitos do número sequencial do título.
+///
+/// # Retorno
+///
+/// Retorna o primeiro dígito verificador `d11` (`0` quando o resto é 10; caso
+/// contrário, o resto).
 fn generate_first_digit(doc_slice: &[u16]) -> u16 {
     let multipliers: Vec<u16> = (2..10).collect();
 
@@ -176,6 +227,11 @@ fn generate_first_digit(doc_slice: &[u16]) -> u16 {
 ///
 /// * `doc_slice` - Fatia com os 2 dígitos do identificador de UF.
 /// * `first_digit` - Primeiro dígito verificador (`d11`).
+///
+/// # Retorno
+///
+/// Retorna o segundo dígito verificador `d12` (`0` quando o resto é 10; caso
+/// contrário, o resto).
 fn generate_second_digit(
     doc_slice: &[u16],
     first_digit: u16,
@@ -201,7 +257,10 @@ fn generate_second_digit(
 
 /// Gera um identificador de UF aleatório para o Título Eleitoral.
 ///
-/// Retorna 2 dígitos aleatórios usados na composição do documento.
+/// # Retorno
+///
+/// Retorna um `Vec<u16>` com 2 dígitos aleatórios usados na composição do
+/// documento.
 fn generate_state_identifier() -> Vec<u16> {
     let mut rng = rand::thread_rng();
 
