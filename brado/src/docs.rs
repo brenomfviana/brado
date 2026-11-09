@@ -272,7 +272,7 @@ pub fn is_renavam(doc: &str) -> bool {
 ///
 /// ## Exemplos
 ///
-/// Certidões válidos:
+/// Certidões válidas:
 /// ```
 /// use brado::docs;
 ///
@@ -283,7 +283,7 @@ pub fn is_renavam(doc: &str) -> bool {
 /// assert!(result);
 /// ```
 ///
-/// Certidões inválidos:
+/// Certidões inválidas:
 /// ```
 /// use brado::docs;
 ///
