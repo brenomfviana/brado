@@ -14,7 +14,7 @@ use crate::Certidao;
 ///
 /// ## Exemplos
 ///
-/// Certidões válidos:
+/// Certidões válidas:
 /// ```
 /// let result = brado_certidao::validate("21924201552023106304243115818536"); // true
 /// assert!(result);
@@ -23,7 +23,7 @@ use crate::Certidao;
 /// assert!(result);
 /// ```
 ///
-/// Certidões inválidos:
+/// Certidões inválidas:
 /// ```
 /// let result = brado_certidao::validate("21924201552023106304243115818535"); // false
 /// assert!(!result);
@@ -40,7 +40,7 @@ pub fn validate(doc: &str) -> bool {
 ///
 /// ## Exemplos
 ///
-/// Certidões válidos:
+/// Certidões válidas:
 /// ```
 /// let result = brado_certidao::is_bare("21924201552023106304243115818536"); // true
 /// assert!(result);
@@ -49,7 +49,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Certidões inválidos:
+/// Certidões inválidas:
 /// ```
 /// let result = brado_certidao::is_bare("21924201552023106304243115818535"); // true
 /// assert!(result);
@@ -63,7 +63,7 @@ pub fn is_bare(doc: &str) -> bool {
 ///
 /// ## Exemplos
 ///
-/// Certidões válidos:
+/// Certidões válidas:
 /// ```
 /// let result = brado_certidao::is_masked("219242 01 55 2023 1 06304 243 1158185-36"); // true
 /// assert!(result);
@@ -72,7 +72,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Certidões inválidos:
+/// Certidões inválidas:
 /// ```
 /// let result = brado_certidao::is_masked("219242 01 55 2023 1 06304 243 1158185-35"); // true
 /// assert!(result);

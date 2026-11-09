@@ -43,7 +43,7 @@ impl Document for Eleitoral {
             return false;
         }
 
-        let (d11, d12): (u16, u16) = generate_digits(&digits);
+        let (d11, d12): (u16, u16) = generate_check_digits(&digits);
 
         (d11, d12) == (digits[10], digits[11])
     }
@@ -98,7 +98,7 @@ impl Document for Eleitoral {
     }
 }
 
-fn generate_digits(doc_slice: &[u16]) -> (u16, u16) {
+fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let d11: u16 = generate_first_digit(&doc_slice[0..8]);
     let d12: u16 = generate_second_digit(&doc_slice[8..10], d11);
 

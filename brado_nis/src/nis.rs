@@ -42,7 +42,7 @@ impl Document for Nis {
             return false;
         }
 
-        let d11: u16 = generate_digit(&digits[..10]);
+        let d11: u16 = generate_check_digit(&digits[..10]);
 
         d11 == digits[10]
     }
@@ -85,7 +85,7 @@ impl Document for Nis {
 
     fn generate() -> String {
         let mut nis: Vec<u16> = random_decimal_vector(10);
-        nis.push(generate_digit(&nis));
+        nis.push(generate_check_digit(&nis));
 
         nis.iter()
             .map(|d| d.to_string())
@@ -98,7 +98,7 @@ impl Document for Nis {
     }
 }
 
-fn generate_digit(doc_slice: &[u16]) -> u16 {
+fn generate_check_digit(doc_slice: &[u16]) -> u16 {
     let multipliers: Vec<u16> = vec![3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
     let sum: u16 = doc_slice

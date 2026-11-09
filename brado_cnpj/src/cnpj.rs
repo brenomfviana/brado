@@ -43,7 +43,7 @@ impl Document for Cnpj {
             return false;
         }
 
-        let (d13, d14): (u16, u16) = generate_digits(&digits[..12]);
+        let (d13, d14): (u16, u16) = generate_check_digits(&digits[..12]);
 
         (d13, d14) == (digits[12], digits[13])
     }
@@ -97,7 +97,7 @@ impl Document for Cnpj {
     fn generate() -> String {
         let cnpj: String = random_string_from_alphabet(12, &alphabet());
         let digits: Vec<u16> = get_digits(&cnpj, to_cnpj_digit);
-        let (d13, d14): (u16, u16) = generate_digits(&digits);
+        let (d13, d14): (u16, u16) = generate_check_digits(&digits);
 
         [cnpj, d13.to_string(), d14.to_string()].concat()
     }
@@ -105,6 +105,14 @@ impl Document for Cnpj {
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CNPJ!")
     }
+}
+
+fn alphabet() -> Vec<char> {
+    vec![
+        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D',
+        'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S',
+        'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+    ]
 }
 
 /// Converte um caractere em um dígito válido de CNPJ.
@@ -124,7 +132,7 @@ fn to_cnpj_digit(c: char) -> Option<u16> {
     }
 }
 
-fn generate_digits(doc_slice: &[u16]) -> (u16, u16) {
+fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let weights: Vec<u16> = vec![5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     let d13: u16 = generate_digit(doc_slice, weights);
 
@@ -152,12 +160,4 @@ fn generate_digit(
         true => 0,
         false => 11 - rest,
     }
-}
-
-fn alphabet() -> Vec<char> {
-    vec![
-        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D',
-        'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S',
-        'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-    ]
 }

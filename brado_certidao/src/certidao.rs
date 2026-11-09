@@ -1,4 +1,4 @@
-//! Estrutura que representa o documento Certidão.
+//! Estrutura que representa o documento Certidão de Nascimento, Casamento ou Óbito.
 
 use brado_core::Document;
 use brado_core::common::{
@@ -42,7 +42,7 @@ impl Document for Certidao {
             return false;
         }
 
-        let (d30, d31): (u16, u16) = generate_digits(&digits[..30]);
+        let (d30, d31): (u16, u16) = generate_check_digits(&digits[..30]);
 
         (d30, d31) == (digits[30], digits[31])
     }
@@ -108,7 +108,7 @@ impl Document for Certidao {
     }
 }
 
-fn generate_digits(doc_slice: &[u16]) -> (u16, u16) {
+fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let d30: u16 = generate_digit(doc_slice);
     let d31: u16 = generate_digit(&[doc_slice, &[d30]].concat());
 

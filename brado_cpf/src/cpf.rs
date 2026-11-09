@@ -42,7 +42,7 @@ impl Document for Cpf {
             return false;
         }
 
-        let (d10, d11): (u16, u16) = generate_digits(&digits[..9]);
+        let (d10, d11): (u16, u16) = generate_check_digits(&digits[..9]);
 
         (d10, d11) == (digits[9], digits[10])
     }
@@ -97,7 +97,7 @@ impl Document for Cpf {
     }
 }
 
-fn generate_digits(doc_slice: &[u16]) -> (u16, u16) {
+fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let d10: u16 = generate_digit(doc_slice);
     let d11: u16 = generate_digit(&[doc_slice, &[d10]].concat());
 
