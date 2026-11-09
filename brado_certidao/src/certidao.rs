@@ -29,6 +29,9 @@ impl Document for Certidao {
     const NAME: &'static str = "Certidão";
     const SIZE: usize = CERTIDAO_SIZE;
 
+    /// Verifica se `doc` é uma Certidão válida, com ou sem máscara.
+    ///
+    /// Retorna `false` para formatos inválidos ou dígitos verificadores incorretos.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -47,11 +50,13 @@ impl Document for Certidao {
         (d30, d31) == (digits[30], digits[31])
     }
 
+    /// Verifica se `doc` é uma Certidão sem máscara (32 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CERTIDAO_SIZE
             && get_digits(doc, to_decimal).len() == CERTIDAO_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de Certidão.
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -70,6 +75,9 @@ impl Document for Certidao {
             && symbols[7] == (37, '-')
     }
 
+    /// Aplica a máscara de Certidão a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as Certidão!");
@@ -91,6 +99,7 @@ impl Document for Certidao {
         Ok(masked_doc)
     }
 
+    /// Gera uma Certidão válida aleatória, sem máscara.
     fn generate() -> String {
         let mut certidao: Vec<u16> = random_decimal_vector(30);
         certidao.push(generate_digit(&certidao));
@@ -103,6 +112,7 @@ impl Document for Certidao {
             .concat()
     }
 
+    /// Gera uma Certidão válida aleatória, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid Certidão!")
     }
