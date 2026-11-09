@@ -29,6 +29,9 @@ impl Document for Cnh {
     const NAME: &'static str = "CNH";
     const SIZE: usize = CNH_SIZE;
 
+    /// Verifica se `doc` é uma CNH válida, com ou sem máscara.
+    ///
+    /// Retorna `false` para formatos inválidos ou dígitos verificadores incorretos.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -47,11 +50,13 @@ impl Document for Cnh {
         (d10, d11) == (digits[9], digits[10])
     }
 
+    /// Verifica se `doc` é uma CNH sem máscara (11 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CNH_SIZE
             && get_digits(doc, to_decimal).len() == CNH_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de CNH (`XXX XXX XXX XX`).
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -65,6 +70,9 @@ impl Document for Cnh {
             && symbols[2] == (11, ' ')
     }
 
+    /// Aplica a máscara de CNH (`XXX XXX XXX XX`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as CNH!");
@@ -81,6 +89,7 @@ impl Document for Cnh {
         Ok(masked_doc)
     }
 
+    /// Gera uma CNH válida aleatória, sem máscara.
     fn generate() -> String {
         let mut cnh: Vec<u16> = random_decimal_vector(9);
         let (d10, dsc): (u16, u16) = generate_first_digit(&cnh);
@@ -94,6 +103,7 @@ impl Document for Cnh {
             .concat()
     }
 
+    /// Gera uma CNH válida aleatória, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CNH!")
     }
