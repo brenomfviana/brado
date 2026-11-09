@@ -98,6 +98,12 @@ impl Document for Eleitoral {
     }
 }
 
+/// Gera os dois dígitos verificadores do Título Eleitoral.
+///
+/// Usa os 8 dígitos do número sequencial para o primeiro dígito e o
+/// identificador de UF com o primeiro dígito para o segundo.
+///
+/// Retorna o par de dígitos verificadores `(d11, d12)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let d11: u16 = generate_first_digit(&doc_slice[0..8]);
     let d12: u16 = generate_second_digit(&doc_slice[8..10], d11);
@@ -105,6 +111,23 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     (d11, d12)
 }
 
+/// Calcula o primeiro dígito verificador do Título Eleitoral (`d11`).
+///
+/// Recebe os 8 dígitos do número sequencial (conforme uso em
+/// [`generate_check_digits`], `doc_slice[0..8]` do documento) e aplica uma
+/// soma ponderada com pesos crescentes de `2` a `9`:
+///
+/// - multiplicadores: `2, 3, 4, 5, 6, 7, 8, 9` (um por dígito, na ordem);
+/// - `soma = Σ (dígito_i * multiplicador_i)`;
+/// - `resto = soma % 11`.
+///
+/// O dígito verificador retornado é:
+/// - `0`, quando `resto == 10`;
+/// - `resto`, nos demais casos.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 8 dígitos do número sequencial do título.
 fn generate_first_digit(doc_slice: &[u16]) -> u16 {
     let multipliers: Vec<u16> = (2..10).collect();
 
@@ -122,6 +145,27 @@ fn generate_first_digit(doc_slice: &[u16]) -> u16 {
     }
 }
 
+/// Calcula o segundo dígito verificador do Título Eleitoral (`d12`).
+///
+/// Recebe o identificador de UF (2 dígitos) e o primeiro dígito verificador
+/// (`d11`), monta a sequência de cálculo `[UF1, UF2, d11]` e aplica uma soma
+/// ponderada com pesos `7, 8, 9`:
+///
+/// - multiplicadores: `7, 8, 9` (na ordem dos 3 elementos);
+/// - `soma = Σ (elemento_i * multiplicador_i)`;
+/// - `resto = soma % 11`.
+///
+/// O dígito verificador retornado é:
+/// - `0`, quando `resto == 10`;
+/// - `resto`, nos demais casos.
+///
+/// Conforme [`generate_check_digits`], `doc_slice` corresponde a
+/// `doc_slice[8..10]` do documento (UF).
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 2 dígitos do identificador de UF.
+/// * `first_digit` - Primeiro dígito verificador (`d11`).
 fn generate_second_digit(
     doc_slice: &[u16],
     first_digit: u16,
@@ -145,6 +189,9 @@ fn generate_second_digit(
     }
 }
 
+/// Gera um identificador de UF aleatório para o Título Eleitoral.
+///
+/// Retorna 2 dígitos aleatórios usados na composição do documento.
 fn generate_state_identifier() -> Vec<u16> {
     let mut rng = rand::thread_rng();
 
