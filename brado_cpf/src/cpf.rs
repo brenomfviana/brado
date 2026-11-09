@@ -29,6 +29,10 @@ impl Document for Cpf {
     const NAME: &'static str = "CPF";
     const SIZE: usize = CPF_SIZE;
 
+    /// Verifica se `doc` é um CPF válido, com ou sem máscara.
+    ///
+    /// Retorna `false` para tamanhos/formatos inválidos, sequências de dígitos
+    /// repetidos ou dígitos verificadores incorretos.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -47,11 +51,13 @@ impl Document for Cpf {
         (d10, d11) == (digits[9], digits[10])
     }
 
+    /// Verifica se `doc` é um CPF sem máscara (11 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CPF_SIZE
             && get_digits(doc, to_decimal).len() == CPF_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de CPF (`XXX.XXX.XXX-XX`).
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -65,6 +71,9 @@ impl Document for Cpf {
             && symbols[2] == (11, '-')
     }
 
+    /// Aplica a máscara de CPF (`XXX.XXX.XXX-XX`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as CPF!");
@@ -81,6 +90,7 @@ impl Document for Cpf {
         Ok(masked_doc)
     }
 
+    /// Gera um CPF válido aleatório, sem máscara.
     fn generate() -> String {
         let mut cpf: Vec<u16> = random_decimal_vector(9);
         cpf.push(generate_digit(&cpf));
@@ -92,6 +102,7 @@ impl Document for Cpf {
             .concat()
     }
 
+    /// Gera um CPF válido aleatório, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CPF!")
     }
