@@ -108,6 +108,13 @@ impl Document for Certidao {
     }
 }
 
+/// Gera os dois dígitos verificadores da Certidão.
+///
+/// O primeiro dígito é gerado a partir dos 30 primeiros dígitos do documento e
+/// em seguida o segundo dígito é gerado a partir dos 31 primeiros dígitos do
+/// documento.
+///
+/// Retorna o par de dígitos verificadores `(d30, d31)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let d30: u16 = generate_digit(doc_slice);
     let d31: u16 = generate_digit(&[doc_slice, &[d30]].concat());
@@ -115,6 +122,27 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     (d30, d31)
 }
 
+/// Calcula um dígito verificador da Certidão pelo método de pesos variáveis (módulo 11).
+///
+/// O cálculo percorre `doc_slice` da esquerda para a direita, acumulando
+/// `dígito * multiplicador` para cada posição:
+///
+/// - **Multiplicador inicial:** `32 - doc_slice.len()` (em `u16`). Na prática:
+///   - para os 30 primeiros dígitos (cálculo de `d30`), inicia em `2`;
+///   - para 31 dígitos (cálculo de `d31`, já incluindo `d30`), inicia em `1`.
+/// - **Evolução do multiplicador:** após cada dígito, soma-se 1. Se o valor
+///   resultante for maior que `10`, ele é reiniciado para `0`. Assim, a
+///   sequência segue o ciclo `..., 8, 9, 10, 0, 1, 2, ..., 10, 0, ...`.
+///
+/// Após somar todos os produtos, calcula-se `resto = soma % 11`. O dígito
+/// verificador retornado é:
+/// - `1`, quando `resto > 9` (ou seja, quando o resto é `10`);
+/// - `resto`, nos demais casos (`0..=9`).
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os dígitos base usados no cálculo (por exemplo,
+///   os 30 dígitos iniciais da certidão, ou esses 30 acrescidos de `d30`).
 fn generate_digit(doc_slice: &[u16]) -> u16 {
     let mut multiplier: u16 = 32 - (doc_slice.len() as u16);
 
