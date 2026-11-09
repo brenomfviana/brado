@@ -30,6 +30,9 @@ impl Document for Eleitoral {
     const NAME: &'static str = "Título Eleitoral";
     const SIZE: usize = ELEITORAL_SIZE;
 
+    /// Verifica se `doc` é um Título Eleitoral válido, com ou sem máscara.
+    ///
+    /// Retorna `false` para formatos inválidos ou dígitos verificadores incorretos.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -48,11 +51,13 @@ impl Document for Eleitoral {
         (d11, d12) == (digits[10], digits[11])
     }
 
+    /// Verifica se `doc` é um Título Eleitoral sem máscara (12 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == ELEITORAL_SIZE
             && get_digits(doc, to_decimal).len() == ELEITORAL_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de Título Eleitoral (`XXXX XXXX XXXX`).
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -64,6 +69,9 @@ impl Document for Eleitoral {
         symbols[0] == (4, ' ') && symbols[1] == (9, ' ')
     }
 
+    /// Aplica a máscara de Título Eleitoral (`XXXX XXXX XXXX`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err(
@@ -77,6 +85,7 @@ impl Document for Eleitoral {
         Ok(masked_doc)
     }
 
+    /// Gera um Título Eleitoral válido aleatório, sem máscara.
     fn generate() -> String {
         let mut eleitoral: Vec<u16> = random_decimal_vector(8);
         eleitoral.extend(generate_state_identifier());
@@ -93,6 +102,7 @@ impl Document for Eleitoral {
             .concat()
     }
 
+    /// Gera um Título Eleitoral válido aleatório, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid Título Eleitoral!")
     }
