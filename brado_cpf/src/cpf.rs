@@ -97,6 +97,13 @@ impl Document for Cpf {
     }
 }
 
+/// Gera os dois dígitos verificadores do CPF.
+///
+/// O primeiro dígito é gerado a partir dos 9 primeiros dígitos do documento e
+/// em seguida o segundo dígito é gerado a partir dos 10 primeiros dígitos do
+/// documento.
+///
+/// Retorna o par de dígitos verificadores `(d10, d11)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let d10: u16 = generate_digit(doc_slice);
     let d11: u16 = generate_digit(&[doc_slice, &[d10]].concat());
@@ -104,6 +111,29 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     (d10, d11)
 }
 
+/// Calcula um dígito verificador do CPF pelo método módulo 11.
+///
+/// Percorre `doc_slice` acumulando uma soma ponderada com pesos decrescentes,
+/// definidos a partir do tamanho da fatia:
+///
+/// - `max = doc_slice.len() + 1`;
+/// - peso da posição `i` (0-based): `max - i` (sequência decrescente até `2`);
+/// - `soma = Σ (dígito_i * (max - i))`.
+///
+/// Exemplos de pesos conforme o uso em [`generate_check_digits`]:
+/// - para os 9 primeiros dígitos (`d10`): pesos `10, 9, 8, 7, 6, 5, 4, 3, 2`;
+/// - para 10 dígitos (9 iniciais + `d10`, cálculo de `d11`): pesos
+///   `11, 10, 9, 8, 7, 6, 5, 4, 3, 2`.
+///
+/// Após a soma, calcula-se `resto = (soma * 10) % 11`. O dígito verificador
+/// retornado é:
+/// - `0`, quando `resto == 10`;
+/// - `resto`, nos demais casos (`0..=9`, exceto o mapeamento acima).
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os dígitos base usados no cálculo (por exemplo,
+///   os 9 dígitos iniciais do CPF, ou esses 9 acrescidos de `d10`).
 fn generate_digit(doc_slice: &[u16]) -> u16 {
     let max: usize = doc_slice.len() + 1;
 
