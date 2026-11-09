@@ -30,6 +30,10 @@ impl Document for Cnpj {
     const NAME: &'static str = "CNPJ";
     const SIZE: usize = CNPJ_SIZE;
 
+    /// Verifica se `doc` é um CNPJ válido, com ou sem máscara.
+    ///
+    /// Aceita a forma alfanumérica e retorna `false` para formatos inválidos,
+    /// sequências repetidas ou dígitos verificadores incorretos.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -48,11 +52,13 @@ impl Document for Cnpj {
         (d13, d14) == (digits[12], digits[13])
     }
 
+    /// Verifica se `doc` é um CNPJ sem máscara (14 caracteres válidos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CNPJ_SIZE
             && get_digits(doc, to_cnpj_digit).len() == CNPJ_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de CNPJ (`XX.XXX.XXX/XXXX-XX`).
     fn is_masked(doc: &str) -> bool {
         let div: usize = doc.chars().count() - 2;
         let doc_slice1 = &doc[..div];
@@ -77,6 +83,9 @@ impl Document for Cnpj {
             && symbols[3] == (15, '-')
     }
 
+    /// Aplica a máscara de CNPJ (`XX.XXX.XXX/XXXX-XX`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as CNPJ!");
@@ -94,6 +103,7 @@ impl Document for Cnpj {
         Ok(masked_doc)
     }
 
+    /// Gera um CNPJ válido aleatório (alfanumérico), sem máscara.
     fn generate() -> String {
         let cnpj: String = random_string_from_alphabet(12, &alphabet());
         let digits: Vec<u16> = get_digits(&cnpj, to_cnpj_digit);
@@ -102,6 +112,7 @@ impl Document for Cnpj {
         [cnpj, d13.to_string(), d14.to_string()].concat()
     }
 
+    /// Gera um CNPJ válido aleatório (alfanumérico), com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CNPJ!")
     }
