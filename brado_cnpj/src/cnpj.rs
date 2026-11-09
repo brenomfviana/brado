@@ -107,6 +107,10 @@ impl Document for Cnpj {
     }
 }
 
+/// Retorna o alfabeto de caracteres válidos para o CNPJ alfanumérico.
+///
+/// Inclui os dígitos `0-9` e as letras `A-Z` (exceto as combinações
+/// reservadas pelo formato, conforme usado na geração).
 fn alphabet() -> Vec<char> {
     vec![
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D',
@@ -132,6 +136,12 @@ fn to_cnpj_digit(c: char) -> Option<u16> {
     }
 }
 
+/// Gera os dois dígitos verificadores do CNPJ.
+///
+/// Os dígitos verificadores são calculados a partir dos 12 primeiros
+/// caracteres e dos pesos específicos do CNPJ.
+///
+/// Retorna o par de dígitos verificadores `(d13, d14)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     let weights: Vec<u16> = vec![5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     let d13: u16 = generate_digit(doc_slice, weights);
@@ -144,6 +154,27 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
     (d13, d14)
 }
 
+/// Calcula um dígito verificador do CNPJ pelo método módulo 11 com pesos.
+///
+/// Percorre `doc_slice` e `weights` em paralelo (por índice), acumulando a soma
+/// ponderada:
+///
+/// - `soma = Σ (dígito_i * peso_i)`, para `i` de `0` até `doc_slice.len() - 1`;
+/// - `resto = soma % 11`.
+///
+/// O dígito verificador retornado segue a regra do CNPJ:
+/// - `0`, quando `resto < 2` (isto é, resto `0` ou `1`);
+/// - `11 - resto`, quando `resto >= 2` (resultado no intervalo `2..=9`).
+///
+/// Esta função é usada por [`generate_check_digits`] com as sequências de
+/// pesos do CNPJ (por exemplo, `[5,4,3,2,9,8,7,6,5,4,3,2]` para o 13º dígito
+/// e `[6,5,4,3,2,9,8,7,6,5,4,3,2]` para o 14º, já incluindo o 13º).
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os dígitos/caracteres numéricos (valores 0–35 no
+///   esquema alfanumérico) usados no cálculo, na ordem do documento.
+/// * `weights` - Pesos aplicados a cada posição correspondente de `doc_slice`.
 fn generate_digit(
     doc_slice: &[u16],
     weights: Vec<u16>,
