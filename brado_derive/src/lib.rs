@@ -11,13 +11,14 @@
 
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::{parse_macro_input, Data, DeriveInput, LitStr};
+use syn::{Data, DeriveInput, LitStr, parse_macro_input};
 
 #[proc_macro_derive(Brado, attributes(brado))]
 pub fn derive_brado(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
-    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    let (impl_generics, ty_generics, where_clause) =
+        input.generics.split_for_impl();
 
     let fields = match &input.data {
         Data::Struct(data) => match &data.fields {
@@ -32,9 +33,12 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
             }
         },
         _ => {
-            return syn::Error::new_spanned(&input, "brado_derive apenas suporta structs")
-                .to_compile_error()
-                .into();
+            return syn::Error::new_spanned(
+                &input,
+                "brado_derive apenas suporta structs",
+            )
+            .to_compile_error()
+            .into();
         }
     };
 
