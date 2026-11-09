@@ -103,18 +103,49 @@ impl Document for Cns {
     }
 }
 
+/// Retorna a lista de primeiros dígitos válidos para um CNS.
+///
+/// Os CNS válidos começam com `1`, `2`, `7`, `8` ou `9`. Os valores `1` e `2`
+/// correspondem ao primeiro caso de validação/geração (com 4 dígitos
+/// verificadores derivados); `7`, `8` e `9` correspondem ao segundo caso
+/// (checksum global múltiplo de 11).
 fn valid_first_digits() -> Vec<u16> {
     vec![1, 2, 7, 8, 9]
 }
 
+/// Indica se o primeiro dígito informado é válido para um CNS.
+///
+/// Retorna `true` quando `digit` pertence a [`valid_first_digits`]
+/// (`1, 2, 7, 8, 9`); caso contrário, `false`.
 fn is_first_digit_valid(digit: &u16) -> bool {
     valid_first_digits().contains(digit)
 }
 
+/// Indica se o primeiro dígito informado é inválido para um CNS.
+///
+/// É a negação de [`is_first_digit_valid`]: retorna `true` quando `digit`
+/// não pertence ao conjunto de primeiros dígitos válidos.
 fn is_first_digit_invalid(digit: &u16) -> bool {
     !is_first_digit_valid(digit)
 }
 
+/// Valida o checksum de um CNS conforme o caso definido pelo primeiro dígito.
+///
+/// O CNS (15 dígitos) possui duas regras de verificação:
+///
+/// - **Primeiro caso** (`doc_slice[0]` é `1` ou `2`): os 4 últimos dígitos
+///   (`doc_slice[11..15]`) são dígitos verificadores. A validação gera os 4
+///   dígitos esperados com [`generate_last_four_digits`] a partir dos 11
+///   primeiros (`doc_slice[..11]`) e compara com os dígitos presentes.
+/// - **Segundo caso** (demais primeiros dígitos válidos, ex.: `7`, `8`, `9`):
+///   o CNS inteiro é válido quando a soma ponderada [`cns_sum`] de todos os 15
+///   dígitos é múltipla de 11.
+///
+/// Retorna `true` se o checksum é válido; caso contrário, `false`.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 15 dígitos do CNS.
 fn validate_checksum(doc_slice: &[u16]) -> bool {
     if [1, 2].contains(&doc_slice[0]) {
         let check_digits: Vec<u16> =
@@ -128,6 +159,20 @@ fn validate_checksum(doc_slice: &[u16]) -> bool {
     }
 }
 
+/// Calcula a soma ponderada do CNS usada na validação e geração do checksum.
+///
+/// Percorre os dígitos de `doc_slice` por índice (`i`, 0-based) e acumula:
+///
+/// - peso da posição `i`: `15 - i`;
+/// - `soma = Σ (dígito_i * (15 - i))`.
+///
+/// Para um CNS completo (15 dígitos), os pesos vão de `15` (índice 0) até
+/// `1` (índice 14). A função também é usada sobre prefixos (por exemplo, os
+/// 11 primeiros dígitos no primeiro caso).
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia de dígitos do CNS (prefixo ou documento completo).
 fn cns_sum(doc_slice: &[u16]) -> u16 {
     doc_slice
         .iter()
@@ -136,6 +181,24 @@ fn cns_sum(doc_slice: &[u16]) -> u16 {
         .sum()
 }
 
+/// Gera os 4 dígitos verificadores finais de um CNS do primeiro caso.
+///
+/// Usado quando o CNS inicia em `1` ou `2`. A partir de um prefixo de 11
+/// dígitos (`doc_slice[..11]`), calcula-se o dígito de controle com base na
+/// soma ponderada [`cns_sum`]:
+///
+/// - `checksum = cns_sum(doc_slice)`;
+/// - `check_digit = 11 - (checksum % 11)`;
+/// - se `check_digit == 11`, torna-se `0`.
+///
+/// O resultado padrão é `[0, 0, 0, check_digit]`. No caso especial em que
+/// `check_digit == 10` (ajuste necessário), soma-se `2` ao `checksum`,
+/// recalcula-se `check_digit = 11 - (checksum % 11)` e retorna-se
+/// `[0, 0, 1, check_digit]`.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Prefixo de 11 dígitos do CNS (primeiro dígito + 10 dígitos).
 fn generate_last_four_digits(doc_slice: &[u16]) -> Vec<u16> {
     let mut checksum: u16 = cns_sum(doc_slice);
 
@@ -158,6 +221,19 @@ fn generate_last_four_digits(doc_slice: &[u16]) -> Vec<u16> {
     check_digits
 }
 
+/// Gera um CNS válido do primeiro caso (números iniciados em `1` ou `2`).
+///
+/// A composição do CNS (15 dígitos) é:
+/// - 1 dígito inicial (`first_digit`, `1` ou `2`);
+/// - 10 dígitos decimais aleatórios;
+/// - 4 dígitos verificadores calculados por [`generate_last_four_digits`]
+///   sobre os 11 dígitos anteriores.
+///
+/// Retorna o vetor completo com 15 dígitos.
+///
+/// # Argumentos
+///
+/// * `first_digit` - Primeiro dígito do CNS (`1` ou `2`).
 fn generate_first_case(first_digit: u16) -> Vec<u16> {
     let mut cns: Vec<u16> = vec![first_digit];
     cns.extend_from_slice(&random_decimal_vector(10));
@@ -166,6 +242,25 @@ fn generate_first_case(first_digit: u16) -> Vec<u16> {
     cns
 }
 
+/// Gera um CNS válido do segundo caso (números iniciados em `7`, `8` ou `9`).
+///
+/// A composição inicial tem 15 dígitos:
+/// - 1 dígito inicial (`first_digit`, `7`, `8` ou `9`);
+/// - 14 dígitos decimais aleatórios.
+///
+/// A validade exige que a soma ponderada [`cns_sum`] do CNS completo seja
+/// múltipla de 11. Se `checksum % 11 == 0`, o CNS já é retornado. Caso
+/// contrário, calcula-se `diff = 11 - (checksum % 11)` e aplica-se um laço de
+/// ajuste iterativo que incrementa/decrementa dígitos (respeitando os limites
+/// `0..=9`) e reposiciona o índice conforme o saldo restante, até que
+/// [`validate_checksum`] confirme a validade (recalculando o ajuste quando
+/// necessário).
+///
+/// Retorna o vetor completo com 15 dígitos válidos.
+///
+/// # Argumentos
+///
+/// * `first_digit` - Primeiro dígito do CNS (`7`, `8` ou `9`).
 fn generate_second_case(first_digit: u16) -> Vec<u16> {
     let mut cns: Vec<u16> = vec![first_digit];
     cns.extend_from_slice(&random_decimal_vector(14));
