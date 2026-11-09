@@ -98,6 +98,22 @@ impl Document for Nis {
     }
 }
 
+/// Calcula o dígito verificador do NIS/NIT/PIS/PASEP pelo método módulo 11.
+///
+/// A partir dos 10 primeiros dígitos (`doc_slice[0..10]`), aplica-se uma soma
+/// ponderada com multiplicadores fixos, na ordem das posições:
+///
+/// - multiplicadores: `[3, 2, 9, 8, 7, 6, 5, 4, 3, 2]`;
+/// - `soma = Σ (dígito_i * multiplicador_i)`;
+/// - `resto = soma % 11`.
+///
+/// O dígito verificador retornado é:
+/// - `11 - resto`, quando `resto >= 2` (resultado no intervalo `1..=9`);
+/// - `0`, quando `resto < 2` (isto é, resto `0` ou `1`).
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 10 primeiros dígitos do NIS/NIT/PIS/PASEP.
 fn generate_check_digit(doc_slice: &[u16]) -> u16 {
     let multipliers: Vec<u16> = vec![3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
