@@ -5,10 +5,18 @@ use std::collections::HashSet;
 
 const RADIX: u32 = 10;
 
-/// Verifica se o vetor de dígitos possui um único numeral.
-/// Se possuir, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se todos os dígitos da fatia são iguais (sequência repetida).
 ///
-/// ## Exemplo
+/// # Argumentos
+///
+/// * `digits` - Fatia de dígitos a verificar.
+///
+/// # Retorno
+///
+/// Retorna `true` se `digits` contém exatamente um valor distinto (todos
+/// iguais); caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::is_repeated;
@@ -25,10 +33,22 @@ pub fn is_repeated(digits: &[u16]) -> bool {
     unique_digits.len() == 1
 }
 
-/// Extrai e retorna o vetor dígitos de uma string (`&str`)
-/// a partir da função de conversão passada.
+/// Extrai os dígitos de uma string usando uma função de conversão.
 ///
-/// ## Exemplo
+/// Cada caractere de `doc` é passado para `convert`; os valores `Some(...)`
+/// são coletados, na ordem, e os `None` são descartados.
+///
+/// # Argumentos
+///
+/// * `doc` - String de entrada (com ou sem máscara).
+/// * `convert` - Função que converte um caractere em dígito (`Some`) ou
+///   indica que o caractere deve ser ignorado (`None`).
+///
+/// # Retorno
+///
+/// Retorna um vetor com os dígitos extraídos.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::{get_digits, to_decimal};
@@ -49,13 +69,22 @@ where
     doc.chars().filter_map(convert).collect()
 }
 
-/// Extrai e retorna o vetor de símbolos de uma string (`&str`)
-/// a partir da função de conversão passada.
-/// O vetor resultante é um vetor de tuplas de dois elementos: o
-/// primeiro representa a posição do símbolo na string e o segundo
-/// o próprio símbolo.
+/// Extrai os símbolos (caracteres não convertidos) de uma string.
 ///
-/// ## Exemplo
+/// Um caractere é considerado símbolo quando `convert` retorna `None` para ele.
+///
+/// # Argumentos
+///
+/// * `doc` - String de entrada.
+/// * `convert` - Função usada para distinguir dígitos válidos (`Some`) de
+///   símbolos (`None`).
+///
+/// # Retorno
+///
+/// Retorna um vetor de tuplas `(posição, caractere)` para cada símbolo, na
+/// ordem em que aparecem em `doc`.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::{get_symbols, to_decimal};
@@ -79,27 +108,48 @@ where
         .collect()
 }
 
-/// Recebe o índice da posição (`usize`) e um caractere (`char`)
-/// e retorna a conversão do caractere em um dígito decimal
-/// (Option<`u16`>).
+/// Converte um caractere em dígito decimal.
 ///
-/// ## Exemplo
+/// # Argumentos
+///
+/// * `c` - Caractere a converter.
+///
+/// # Retorno
+///
+/// Retorna `Some(d)` com o valor decimal (`0..=9`) quando `c` é um dígito
+/// ASCII em base 10; caso contrário, `None`.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::to_decimal;
 ///
 /// let result = to_decimal('1');
 /// assert_eq!(result, Some(1));
+///
+/// let result = to_decimal('a');
+/// assert_eq!(result, None);
 /// ```
 pub fn to_decimal(c: char) -> Option<u16> {
     c.to_digit(RADIX).map(|c| c as u16)
 }
 
-/// Desmascara uma string (`&str`), ou seja, remove os símbolos,
-/// a partir da função de conversão passada e retorna a string
-/// resultante.
+/// Remove a máscara de uma string, mantendo apenas os caracteres convertidos.
 ///
-/// ## Exemplo
+/// Cada caractere para o qual `convert` retorna `Some(d)` é convertido para
+/// sua representação em string e concatenado ao resultado.
+///
+/// # Argumentos
+///
+/// * `doc` - String de entrada (mascarada ou não).
+/// * `convert` - Função de conversão que seleciona/transforma os caracteres a
+///   manter.
+///
+/// # Retorno
+///
+/// Retorna a string "desmascarada".
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::{unmask, to_decimal};
@@ -120,10 +170,19 @@ where
         .concat()
 }
 
-/// Gera e retorna um vetor de números decimais aleatórios
-/// com o tamanho `size`.
+/// Gera um vetor de dígitos decimais aleatórios.
 ///
-/// ## Exemplo
+/// Cada elemento é um valor em `0..=9`.
+///
+/// # Argumentos
+///
+/// * `size` - Quantidade de dígitos a gerar.
+///
+/// # Retorno
+///
+/// Retorna um `Vec<u16>` com `size` dígitos aleatórios.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::random_decimal_vector;
@@ -140,9 +199,21 @@ pub fn random_decimal_vector(size: usize) -> Vec<u16> {
     digits
 }
 
-/// Seleciona aleatoriamente um elemento de um vetor.
+/// Seleciona aleatoriamente um elemento de uma fatia.
 ///
-/// ## Exemplo
+/// # Argumentos
+///
+/// * `options` - Fatia de opções possíveis.
+///
+/// # Retorno
+///
+/// Retorna um clone do elemento selecionado.
+///
+/// # Pânico
+///
+/// Entra em pânico se `options` estiver vazia.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::random_element_from_vector;
@@ -160,15 +231,30 @@ where
     options[idx].clone()
 }
 
-/// Gera e retorna uma string com o tamanho `size` composto por
-/// elementos aleatórios do alfabeto `alphabet`.
+/// Gera uma string aleatória a partir de um alfabeto.
 ///
-/// ## Exemplo
+/// Seleciona `size` elementos aleatórios de `alphabet` (com reposição) e
+/// concatena suas representações em string.
+///
+/// # Argumentos
+///
+/// * `size` - Quantidade de elementos a selecionar.
+/// * `alphabet` - Fatia com os elementos possíveis.
+///
+/// # Retorno
+///
+/// Retorna a string gerada.
+///
+/// # Pânico
+///
+/// Entra em pânico se `alphabet` estiver vazia e `size > 0`.
+///
+/// # Exemplos
 ///
 /// ```
 /// use brado_core::common::random_string_from_alphabet;
 ///
-/// let result = random_string_from_alphabet(10, &[1,2,3]);
+/// let result = random_string_from_alphabet(10, &[1, 2, 3]);
 /// assert_eq!(result.len(), 10);
 /// ```
 pub fn random_string_from_alphabet<T>(
