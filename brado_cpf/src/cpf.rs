@@ -29,10 +29,15 @@ impl Document for Cpf {
     const NAME: &'static str = "CPF";
     const SIZE: usize = CPF_SIZE;
 
-    /// Verifica se `doc` é um CPF válido, com ou sem máscara.
+    /// Verifica se um documento é um CPF válido.
     ///
-    /// Retorna `false` para tamanhos/formatos inválidos, sequências de dígitos
-    /// repetidos ou dígitos verificadores incorretos.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a validar, com ou sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` for um CPF válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -51,13 +56,29 @@ impl Document for Cpf {
         (d10, d11) == (digits[9], digits[10])
     }
 
-    /// Verifica se `doc` é um CPF sem máscara (11 dígitos).
+    /// Verifica se um documento está no formato sem máscara (bare) de CPF.
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato sem máscara (11 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == CPF_SIZE
             && get_digits(doc, to_decimal).len() == CPF_SIZE
     }
 
-    /// Verifica se `doc` está no formato mascarado de CPF (`XXX.XXX.XXX-XX`).
+    /// Verifica se um documento está no formato mascarado de CPF (`XXX.XXX.XXX-XX`).
+    ///
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato mascarado de CPF; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -71,9 +92,19 @@ impl Document for Cpf {
             && symbols[2] == (11, '-')
     }
 
-    /// Aplica a máscara de CPF (`XXX.XXX.XXX-XX`) a um documento sem máscara.
+    /// Aplica a máscara de CPF a um documento sem máscara.
     ///
-    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
+    /// # Argumentos
+    ///
+    /// * `doc` - Documento sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna `Ok(String)` com o documento mascarado.
+    ///
+    /// # Erros
+    ///
+    /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as CPF!");
@@ -91,6 +122,10 @@ impl Document for Cpf {
     }
 
     /// Gera um CPF válido aleatório, sem máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
         let mut cpf: Vec<u16> = random_decimal_vector(9);
         cpf.push(generate_digit(&cpf));
@@ -103,6 +138,10 @@ impl Document for Cpf {
     }
 
     /// Gera um CPF válido aleatório, com máscara.
+    ///
+    /// # Retorno
+    ///
+    /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid CPF!")
     }
@@ -110,9 +149,15 @@ impl Document for Cpf {
 
 /// Gera os dois dígitos verificadores do CPF.
 ///
-/// O primeiro dígito é gerado a partir dos 9 primeiros dígitos do documento e
-/// em seguida o segundo dígito é gerado a partir dos 10 primeiros dígitos do
-/// documento.
+/// O primeiro dígito (`d10`) é calculado a partir dos 9 primeiros dígitos do
+/// documento; o segundo (`d11`) é calculado a partir desses 9 dígitos
+/// acrescidos de `d10`.
+///
+/// # Argumentos
+///
+/// * `doc_slice` - Fatia com os 9 primeiros dígitos do CPF.
+///
+/// # Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d10, d11)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -145,6 +190,11 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 ///
 /// * `doc_slice` - Fatia com os dígitos base usados no cálculo (por exemplo,
 ///   os 9 dígitos iniciais do CPF, ou esses 9 acrescidos de `d10`).
+///
+/// # Retorno
+///
+/// Retorna o dígito verificador calculado (`0` quando o resto é 10; caso
+/// contrário, o resto `0..=9`).
 fn generate_digit(doc_slice: &[u16]) -> u16 {
     let max: usize = doc_slice.len() + 1;
 

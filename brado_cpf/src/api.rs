@@ -7,11 +7,17 @@ use brado_core::Document;
 
 use crate::Cpf;
 
-/// Realiza validação de CPF, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CPF válido, caso contrário,
-/// retorna `false`.
+/// Realiza a validação de um CPF.
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - CPF a validar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for um CPF válido; caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// CPFs válidos:
 /// ```
@@ -34,10 +40,18 @@ pub fn validate(doc: &str) -> bool {
     Cpf::validate(doc)
 }
 
-/// Verifica se o argumento `doc` pode ser um CPF sem símbolos.
-/// Se for, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se um valor pode ser um CPF sem símbolos.
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - String a verificar.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de CPF;
+/// caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// CPFs válidos:
 /// ```
@@ -57,10 +71,18 @@ pub fn is_bare(doc: &str) -> bool {
     Cpf::is_bare(doc)
 }
 
-/// Verifica se o argumento `doc` pode ser um CPF com símbolos.
-/// Se for, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se um valor pode ser um CPF com símbolos (mascarado).
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - String a verificar.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` corresponder ao formato mascarado de CPF; caso
+/// contrário, `false`.
+///
+/// # Exemplos
 ///
 /// CPFs válidos:
 /// ```
@@ -80,11 +102,22 @@ pub fn is_masked(doc: &str) -> bool {
     Cpf::is_masked(doc)
 }
 
-/// Aplica máscara de CPF no argumento `doc` e retorna resultado.
-/// O argumento deve ser uma string sem símbolos, caso contrário, deve lançar
-/// erro.
+/// Aplica a máscara de CPF a um documento sem símbolos.
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - CPF sem máscara (apenas os 11 dígitos).
+///
+/// # Retorno
+///
+/// Retorna `Ok(String)` com o CPF mascarado.
+///
+/// # Erros
+///
+/// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
+/// esperado.
+///
+/// # Exemplos
 ///
 /// Documento de 11 dígitos sem máscara:
 /// ```
@@ -106,9 +139,14 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
     Cpf::mask(doc)
 }
 
-/// Gera e retorna um CPF aleatório sem máscara.
+/// Gera um CPF aleatório sem máscara.
 ///
-/// ## Exemplo
+/// # Retorno
+///
+/// Retorna uma `String` com um CPF válido gerado, sem símbolos.
+///
+/// # Exemplos
+///
 /// ```
 /// let result = brado_cpf::generate(); // "63929247011"
 /// assert!(brado_cpf::is_bare(&result)); // true
@@ -117,9 +155,14 @@ pub fn generate() -> String {
     Cpf::generate()
 }
 
-/// Gera e retorna um CPF aleatório com máscara.
+/// Gera um CPF aleatório com máscara.
 ///
-/// ## Exemplo
+/// # Retorno
+///
+/// Retorna uma `String` com um CPF válido gerado, no formato mascarado.
+///
+/// # Exemplos
+///
 /// ```
 /// let result = brado_cpf::generate_masked(); // "639.292.470-11"
 /// assert!(brado_cpf::is_masked(&result)); // true

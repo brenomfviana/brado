@@ -7,11 +7,17 @@ use brado_core::Document;
 
 use crate::Cnpj;
 
-/// Realiza validação de CNPJ, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CNPJ válido, caso contrário,
-/// retorna `false`.
+/// Realiza a validação de um CNPJ.
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - CNPJ a validar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for um CNPJ válido; caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// CNPJs válidos:
 /// ```
@@ -34,10 +40,18 @@ pub fn validate(doc: &str) -> bool {
     Cnpj::validate(doc)
 }
 
-/// Verifica se o argumento `doc` pode ser um CNPJ sem símbolos.
-/// Se for, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se um valor pode ser um CNPJ sem símbolos.
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - String a verificar.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de CNPJ;
+/// caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// CNPJs válidos:
 /// ```
@@ -57,10 +71,18 @@ pub fn is_bare(doc: &str) -> bool {
     Cnpj::is_bare(doc)
 }
 
-/// Verifica se o argumento `doc` pode ser um CNPJ com símbolos.
-/// Se for, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se um valor pode ser um CNPJ com símbolos (mascarado).
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - String a verificar.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` corresponder ao formato mascarado de CNPJ; caso
+/// contrário, `false`.
+///
+/// # Exemplos
 ///
 /// CNPJs válidos:
 /// ```
@@ -80,11 +102,22 @@ pub fn is_masked(doc: &str) -> bool {
     Cnpj::is_masked(doc)
 }
 
-/// Aplica máscara de CNPJ no argumento `doc` e retorna resultado.
-/// O argumento deve ser uma string sem símbolos, caso contrário, deve lançar
-/// erro.
+/// Aplica a máscara de CNPJ a um documento sem símbolos.
 ///
-/// ## Exemplos
+/// # Argumentos
+///
+/// * `doc` - CNPJ sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `Ok(String)` com o CNPJ mascarado.
+///
+/// # Erros
+///
+/// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
+/// esperado.
+///
+/// # Exemplos
 ///
 /// Documento de 14 dígitos sem máscara:
 /// ```
@@ -106,9 +139,14 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
     Cnpj::mask(doc)
 }
 
-/// Gera e retorna um CNPJ aleatório sem máscara.
+/// Gera um CNPJ aleatório sem máscara.
 ///
-/// ## Exemplo
+/// # Retorno
+///
+/// Retorna uma `String` com um CNPJ válido gerado, sem símbolos.
+///
+/// # Exemplos
+///
 /// ```
 /// let result = brado_cnpj::generate(); // "05200851000100"
 /// assert!(brado_cnpj::is_bare(&result)); // true
@@ -117,9 +155,14 @@ pub fn generate() -> String {
     Cnpj::generate()
 }
 
-/// Gera e retorna um CNPJ aleatório com máscara.
+/// Gera um CNPJ aleatório com máscara.
 ///
-/// ## Exemplo
+/// # Retorno
+///
+/// Retorna uma `String` com um CNPJ válido gerado, no formato mascarado.
+///
+/// # Exemplos
+///
 /// ```
 /// let result = brado_cnpj::generate_masked(); // "05.200.851/0001-00"
 /// assert!(brado_cnpj::is_masked(&result)); // true

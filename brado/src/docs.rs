@@ -43,10 +43,17 @@ use crate::nis;
 use crate::renavam;
 
 /// Verifica se um documento `doc` é um CPF, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CPF válido, caso contrário,
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for um CPF válido, caso contrário,
 /// retorna `false`.
 ///
-/// ## Exemplos
+/// # Exemplos
 ///
 /// CPFs válidos:
 /// ```
@@ -75,10 +82,17 @@ pub fn is_cpf(doc: &str) -> bool {
 }
 
 /// Verifica se um documento `doc` é um CNPJ, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CNPJ válido, caso contrário,
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for um CNPJ válido, caso contrário,
 /// retorna `false`.
 ///
-/// ## Exemplos
+/// # Exemplos
 ///
 /// CNPJs válidos:
 /// ```
@@ -107,10 +121,17 @@ pub fn is_cnpj(doc: &str) -> bool {
 }
 
 /// Verifica se um documento `doc` é uma CNH, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for uma CNH válida, caso contrário,
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for uma CNH válida, caso contrário,
 /// retorna `false`.
 ///
-/// ## Exemplos
+/// # Exemplos
 ///
 /// CNHs válidas:
 /// ```
@@ -139,10 +160,17 @@ pub fn is_cnh(doc: &str) -> bool {
 }
 
 /// Verifica se um documento `doc` é um CNS, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CNS válido, caso contrário,
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for um CNS válido, caso contrário,
 /// retorna `false`.
 ///
-/// ## Exemplos
+/// # Exemplos
 ///
 /// CNSs válidos:
 /// ```
@@ -174,7 +202,16 @@ pub fn is_cns(doc: &str) -> bool {
 /// Retorna `true` se o argumento `doc` for um NIS/NIT/PIS/PASEP válido, caso
 /// contrário, retorna `false`.
 ///
-/// ## Exemplos
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se o documento for válido; caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// Números NIS/NIT/PIS/PASEP válidos:
 /// ```
@@ -206,7 +243,16 @@ pub fn is_nis(doc: &str) -> bool {
 /// Retorna `true` se o argumento `doc` for um Título Eleitoral válido, caso
 /// contrário, retorna `false`.
 ///
-/// ## Exemplos
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se o documento for válido; caso contrário, `false`.
+///
+/// # Exemplos
 ///
 /// Títulos Eleitorais válidos:
 /// ```
@@ -235,10 +281,17 @@ pub fn is_eleitoral(doc: &str) -> bool {
 }
 
 /// Verifica se um documento `doc` é um RENAVAM, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um RENAVAM válido, caso contrário,
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for um RENAVAM válido, caso contrário,
 /// retorna `false`.
 ///
-/// ## Exemplos
+/// # Exemplos
 ///
 /// RENAVAMs válidos:
 /// ```
@@ -267,10 +320,17 @@ pub fn is_renavam(doc: &str) -> bool {
 }
 
 /// Verifica se um documento `doc` é uma Certidão, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for uma Certidão válido, caso contrário,
+///
+/// # Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// # Retorno
+///
+/// Retorna `true` se `doc` for uma Certidão válido, caso contrário,
 /// retorna `false`.
 ///
-/// ## Exemplos
+/// # Exemplos
 ///
 /// Certidões válidas:
 /// ```

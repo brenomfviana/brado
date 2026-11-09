@@ -13,6 +13,21 @@ use proc_macro::TokenStream;
 use quote::quote;
 use syn::{Data, DeriveInput, LitStr, parse_macro_input};
 
+/// Deriva validação para structs com campos anotados como documentos Brado.
+///
+/// Gera um método `pub fn validate(&self) -> bool` que valida cada campo
+/// marcado com `#[brado(document = "...")]` usando a função de validação do
+/// documento correspondente.
+///
+/// # Argumentos
+///
+/// * `input` - Token stream da definição da struct anotada com
+///   `#[derive(Brado)]`.
+///
+/// # Retorno
+///
+/// Retorna um `TokenStream` com a implementação gerada ou erros de compilação
+/// quando a entrada/atributos são inválidos ou o documento não é suportado.
 #[proc_macro_derive(Brado, attributes(brado))]
 pub fn derive_brado(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
