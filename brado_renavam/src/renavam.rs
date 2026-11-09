@@ -29,6 +29,9 @@ impl Document for Renavam {
     const NAME: &'static str = "RENAVAM";
     const SIZE: usize = RENAVAM_SIZE;
 
+    /// Verifica se `doc` é um RENAVAM válido, com ou sem máscara.
+    ///
+    /// Retorna `false` para formatos inválidos ou dígito verificador incorreto.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -47,11 +50,13 @@ impl Document for Renavam {
         d11 == digits[10]
     }
 
+    /// Verifica se `doc` é um RENAVAM sem máscara (11 dígitos).
     fn is_bare(doc: &str) -> bool {
         doc.chars().count() == RENAVAM_SIZE
             && get_digits(doc, to_decimal).len() == RENAVAM_SIZE
     }
 
+    /// Verifica se `doc` está no formato mascarado de RENAVAM (`XXXXXXXXXX-X`).
     fn is_masked(doc: &str) -> bool {
         let symbols: Vec<(usize, char)> = get_symbols(doc, to_decimal);
         let digits: Vec<u16> = get_digits(doc, to_decimal);
@@ -63,6 +68,9 @@ impl Document for Renavam {
         symbols[0] == (10, '-')
     }
 
+    /// Aplica a máscara de RENAVAM (`XXXXXXXXXX-X`) a um documento sem máscara.
+    ///
+    /// Retorna `Err` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
         if !Self::is_bare(doc) {
             return Err("The given string cannot be masked as RENAVAM!");
@@ -73,6 +81,7 @@ impl Document for Renavam {
         Ok(masked_doc)
     }
 
+    /// Gera um RENAVAM válido aleatório, sem máscara.
     fn generate() -> String {
         let mut renavam: Vec<u16> = random_decimal_vector(10);
         renavam.push(generate_check_digit(&renavam));
@@ -84,6 +93,7 @@ impl Document for Renavam {
             .concat()
     }
 
+    /// Gera um RENAVAM válido aleatório, com máscara.
     fn generate_masked() -> String {
         Self::mask(&Self::generate()).expect("Invalid RENAVAM!")
     }
