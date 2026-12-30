@@ -2,7 +2,7 @@
 
 use brado_core::Document;
 use brado_core::common::{
-    get_digits, get_symbols, random_decimal_vector, to_decimal,
+    get_digits, get_symbols, is_repeated, random_decimal_vector, to_decimal,
 };
 use rand::Rng;
 
@@ -32,11 +32,15 @@ impl Document for Eleitoral {
 
     /// Verifica se um documento é um Título Eleitoral válido.
     ///
-    /// # Argumentos
+    /// Além dos dígitos verificadores, exige que o identificador de UF
+    /// (2 dígitos) esteja no intervalo `01..=28` e rejeita sequências de
+    /// dígitos repetidos.
+    ///
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` for um Título Eleitoral válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
@@ -48,7 +52,13 @@ impl Document for Eleitoral {
 
         let digits: Vec<u16> = get_digits(doc, to_decimal);
 
-        if digits.len() != ELEITORAL_SIZE {
+        if digits.len() != ELEITORAL_SIZE || is_repeated(&digits) {
+            return false;
+        }
+
+        let uf: u16 = digits[8] * 10 + digits[9];
+
+        if !(1..=28).contains(&uf) {
             return false;
         }
 
@@ -59,11 +69,11 @@ impl Document for Eleitoral {
 
     /// Verifica se um documento está no formato sem máscara (bare) de Título Eleitoral.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato sem máscara (12 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
@@ -73,11 +83,11 @@ impl Document for Eleitoral {
 
     /// Verifica se um documento está no formato mascarado de Título Eleitoral (`XXXX XXXX XXXX`).
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato mascarado de Título Eleitoral; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
@@ -93,15 +103,15 @@ impl Document for Eleitoral {
 
     /// Aplica a máscara de Título Eleitoral a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -119,7 +129,7 @@ impl Document for Eleitoral {
 
     /// Gera um Título Eleitoral válido aleatório, sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -140,7 +150,7 @@ impl Document for Eleitoral {
 
     /// Gera um Título Eleitoral válido aleatório, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -153,11 +163,11 @@ impl Document for Eleitoral {
 /// Calcula `d11` a partir dos 8 dígitos do número sequencial e `d12` a partir
 /// do identificador de UF (2 dígitos) combinado com `d11`.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 10 primeiros dígitos do título (sequencial + UF).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d11, d12)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -181,11 +191,11 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 /// - `0`, quando `resto == 10`;
 /// - `resto`, nos demais casos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 8 dígitos do número sequencial do título.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o primeiro dígito verificador `d11` (`0` quando o resto é 10; caso
 /// contrário, o resto).
@@ -223,12 +233,12 @@ fn generate_first_digit(doc_slice: &[u16]) -> u16 {
 /// Conforme [`generate_check_digits`], `doc_slice` corresponde a
 /// `doc_slice[8..10]` do documento (UF).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 2 dígitos do identificador de UF.
 /// * `first_digit` - Primeiro dígito verificador (`d11`).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o segundo dígito verificador `d12` (`0` quando o resto é 10; caso
 /// contrário, o resto).
@@ -257,12 +267,14 @@ fn generate_second_digit(
 
 /// Gera um identificador de UF aleatório para o Título Eleitoral.
 ///
-/// # Retorno
+/// O código da UF está no intervalo `01..=28`, conforme a tabela do TSE.
 ///
-/// Retorna um `Vec<u16>` com 2 dígitos aleatórios usados na composição do
-/// documento.
+/// ## Retorno
+///
+/// Retorna um `Vec<u16>` com os 2 dígitos do identificador de UF.
 fn generate_state_identifier() -> Vec<u16> {
     let mut rng = rand::thread_rng();
+    let uf: u16 = rng.gen_range(1..=28);
 
-    vec![rng.gen_range(0..2), rng.gen_range(0..10)]
+    vec![uf / 10, uf % 10]
 }

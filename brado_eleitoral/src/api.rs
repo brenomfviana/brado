@@ -10,16 +10,16 @@ use crate::Eleitoral;
 
 /// Realiza a validação de um Título Eleitoral.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - Título Eleitoral a validar, com ou sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` for um Título Eleitoral válido; caso contrário,
 /// `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Títulos Eleitorais válidos:
 /// ```
@@ -37,6 +37,9 @@ use crate::Eleitoral;
 ///
 /// let result = brado_eleitoral::validate("7735 3780 1650"); // false
 /// assert!(!result);
+///
+/// let result = brado_eleitoral::validate("773537800051"); // UF 00
+/// assert!(!result);
 /// ```
 pub fn validate(doc: &str) -> bool {
     Eleitoral::validate(doc)
@@ -44,18 +47,18 @@ pub fn validate(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um Título Eleitoral sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de
 /// Título Eleitoral; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// Títulos Eleitorais válidos:
+/// No formato sem máscara:
 /// ```
 /// let result = brado_eleitoral::is_bare("773537801651"); // true
 /// assert!(result);
@@ -64,7 +67,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Títulos Eleitorais inválidos:
+/// Fora do formato sem máscara:
 /// ```
 /// let result = brado_eleitoral::is_bare("773537801650"); // true
 /// assert!(result);
@@ -75,18 +78,18 @@ pub fn is_bare(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um Título Eleitoral com símbolos (mascarado).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato mascarado de Título
 /// Eleitoral; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// Títulos Eleitorais válidos:
+/// No formato mascarado:
 /// ```
 /// let result = brado_eleitoral::is_masked("7735 3780 1651"); // true
 /// assert!(result);
@@ -95,7 +98,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Títulos Eleitorais inválidos:
+/// Fora do formato mascarado:
 /// ```
 /// let result = brado_eleitoral::is_masked("7735 3780 1650"); // true
 /// assert!(result);
@@ -106,20 +109,20 @@ pub fn is_masked(doc: &str) -> bool {
 
 /// Aplica a máscara de Título Eleitoral a um documento sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - Título Eleitoral sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `Ok(String)` com o Título Eleitoral mascarado.
 ///
-/// # Erros
+/// ## Erros
 ///
 /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
 /// esperado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Documento de 12 dígitos sem máscara:
 /// ```
@@ -132,7 +135,7 @@ pub fn is_masked(doc: &str) -> bool {
 ///
 /// Documento de 12 dígitos com máscara:
 /// ```should_panic
-/// let result = match brado_eleitoral::mask("7735 3780 1651") { // It panics!
+/// let result = match brado_eleitoral::mask("7735 3780 1651") { // Entra em pânico ao converter o `Err`
 ///     Ok(doc) => doc,
 ///     Err(e) => panic!("{}", e),
 /// };
@@ -143,11 +146,11 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
 
 /// Gera um Título Eleitoral aleatório sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um Título Eleitoral válido gerado, sem símbolos.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_eleitoral::generate(); // "773537801651"
@@ -159,12 +162,12 @@ pub fn generate() -> String {
 
 /// Gera um Título Eleitoral aleatório com máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um Título Eleitoral válido gerado, no formato
 /// mascarado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_eleitoral::generate_masked(); // "7735 3780 1651"
