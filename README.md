@@ -3,11 +3,10 @@
   <img src="https://img.shields.io/crates/v/brado.svg" alt="latest release" />
 </a>
 <a href="https://crates.io/crates/brado">
-  <img src="https://img.shields.io/crates/d/brado" alt="latest release" />
-</a>
+  <img src="https://img.shields.io/crates/d/brado" alt="downloads" />
 </a>
 <a href="https://github.com/brenomfviana/brado/issues">
-  <img src="https://img.shields.io/github/issues/brenomfviana/brado" alt="latest release" />
+  <img src="https://img.shields.io/github/issues/brenomfviana/brado" alt="issues" />
 </a>
 
 
@@ -65,7 +64,7 @@ cpf::validate("639.292.470-10"); // false
 
 ### mask
 
-Mascara o documento passado como parâmetro (`&str`), apenas se não possuir símbolos e tiver o número de caracteres do documento sem símbolos. Retorna uma string (`Result<String, &'static str>`) correspondente ao documento mascarado ou um erro.
+Mascara o documento passado como parâmetro (`&str`), apenas se estiver no formato sem máscara esperado (sem símbolos e com os caracteres válidos do documento). Retorna um `Result<String, &'static str>` correspondente ao documento mascarado ou a um erro.
 
 ```rust
 use brado::cpf;
@@ -78,7 +77,7 @@ cpf::mask("639292470"); // Err("The given string cannot be masked as CPF!")
 
 ### is_bare
 
-Verifica se o documento passado como parâmetro (`&str`) não possui símbolos. Retorna um valor booleano (`bool`), `true` caso o documento não possua símbolos, ou `false` caso contrário.
+Verifica se o documento passado como parâmetro (`&str`) está no formato sem máscara esperado (sem símbolos, com o número de caracteres e os caracteres válidos do documento). Retorna um valor booleano (`bool`), `true` caso esteja nesse formato, ou `false` caso contrário.
 
 ```rust
 use brado::cpf;
@@ -91,7 +90,7 @@ cpf::is_bare("639.29247011"); // false (CPF válido mascarado errado)
 cpf::is_bare("639292470110"); // false (CPF inválido sem máscara)
 ```
 
-> OBS: se for utilizada a função `cpf::is_bare` para verificar se um CNPJ não possui símbolos, o resultado será `false`! Isso acontece pois esta função considera que a string é um CPF, ou seja, possui 11 dígitos.
+> OBS: se for utilizada a função `cpf::is_bare` para verificar se um CNPJ está sem máscara, o resultado será `false`! Isso acontece pois esta função espera uma string de 11 caracteres válidos para um CPF.
 
 ### is_masked
 
@@ -130,9 +129,9 @@ use brado::cpf;
 cpf::generate_masked(); // "639.292.470-11"
 ```
 
-### docs::is_cpf, docs::is_cnpj, docs::is_cnh, docs::is_cns
+### docs::is_cpf, docs::is_cnpj, docs::is_cnh, docs::is_cns, docs::is_nis, docs::is_eleitoral, docs::is_renavam, docs::is_certidao
 
-São funções que verificam se o documento passado como parâmetro (`&str`) são, respectivamente, CPF, CNPJ, CNH e CNS válidos. Essas funções são atalhos (apelidos) para as funções de validação de cada documento. São indicadas para o contexto de identificação do tipo do documento.
+São funções que verificam se o documento passado como parâmetro (`&str`) é, respectivamente, um CPF, CNPJ, CNH, CNS, NIS/NIT/PIS/PASEP, Título Eleitoral, RENAVAM ou Certidão válido(a). Essas funções são atalhos para as funções `validate` de cada documento e são indicadas para o contexto de identificação do tipo do documento.
 
 ```rust
 use brado::docs;
