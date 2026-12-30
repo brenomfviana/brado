@@ -4,6 +4,65 @@
 // This file may not be copied, modified, or distributed except according to
 // those terms.
 
+//! Validação, mascaramento e geração de documentos brasileiros.
+//!
+//! `brado` é uma fachada que re-exporta, como módulos, as crates de cada
+//! documento: `cpf`, `cnpj`, `cnh`, `cns`, `nis`, `eleitoral`, `renavam` e
+//! `certidao`. Todos os módulos expõem a mesma API:
+//! `validate`, `is_bare`, `is_masked`, `mask`, `generate` e `generate_masked`.
+//! O módulo [`docs`] reúne atalhos de identificação por tipo de documento.
+//!
+//! Por padrão, todos os documentos estão habilitados. É possível reduzir o
+//! tamanho da dependência desativando os recursos padrão e ativando apenas os
+//! documentos necessários (por exemplo, `features = ["cpf"]`). A feature
+//! `derive` disponibiliza `#[derive(Brado)]` e fica fora de `default`.
+//!
+//! ## Exemplos
+//!
+//! Validação e mascaramento de um CPF:
+//!
+//! ```
+//! # #[cfg(all(feature = "cpf", feature = "cnpj"))]
+//! # {
+//! use brado::cpf;
+//!
+//! assert!(cpf::validate("639.292.470-11"));
+//! assert_eq!(cpf::mask("63929247011"), Ok(String::from("639.292.470-11")));
+//! assert!(brado::docs::is_cpf("639.292.470-11"));
+//! assert!(!brado::docs::is_cnpj("639.292.470-11"));
+//! # }
+//! ```
+//!
+//! Validação de um CNPJ alfanumérico:
+//!
+//! ```
+//! # #[cfg(feature = "cnpj")]
+//! # {
+//! use brado::cnpj;
+//!
+//! assert!(cnpj::validate("E5.200.851/0001-48"));
+//! # }
+//! ```
+//!
+//! Validação de uma struct com `#[derive(Brado)]` (requer as features `derive`
+//! e `cpf`):
+//!
+//! ```
+//! # #[cfg(all(feature = "derive", feature = "cpf"))]
+//! # {
+//! use brado::Brado;
+//!
+//! #[derive(Brado)]
+//! struct Cadastro {
+//!     #[brado(document = "cpf")]
+//!     cpf: String,
+//! }
+//!
+//! let cadastro = Cadastro { cpf: String::from("639.292.470-11") };
+//! assert!(cadastro.validate());
+//! # }
+//! ```
+
 #[cfg(feature = "derive")]
 pub use brado_derive::*;
 
