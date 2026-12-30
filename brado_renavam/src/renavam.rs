@@ -2,7 +2,7 @@
 
 use brado_core::Document;
 use brado_core::common::{
-    get_digits, get_symbols, random_decimal_vector, to_decimal,
+    get_digits, get_symbols, is_repeated, random_decimal_vector, to_decimal,
 };
 
 const RENAVAM_SIZE: usize = 11;
@@ -31,11 +31,11 @@ impl Document for Renavam {
 
     /// Verifica se um documento é um RENAVAM válido.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` for um RENAVAM válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
@@ -47,7 +47,7 @@ impl Document for Renavam {
 
         let digits: Vec<u16> = get_digits(doc, to_decimal);
 
-        if digits.len() != RENAVAM_SIZE {
+        if digits.len() != RENAVAM_SIZE || is_repeated(&digits) {
             return false;
         }
 
@@ -58,11 +58,11 @@ impl Document for Renavam {
 
     /// Verifica se um documento está no formato sem máscara (bare) de RENAVAM.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato sem máscara (11 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
@@ -72,11 +72,11 @@ impl Document for Renavam {
 
     /// Verifica se um documento está no formato mascarado de RENAVAM (`XXXXXXXXXX-X`).
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato mascarado de RENAVAM; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
@@ -92,15 +92,15 @@ impl Document for Renavam {
 
     /// Aplica a máscara de RENAVAM a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -115,7 +115,7 @@ impl Document for Renavam {
 
     /// Gera um RENAVAM válido aleatório, sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -131,7 +131,7 @@ impl Document for Renavam {
 
     /// Gera um RENAVAM válido aleatório, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -152,11 +152,11 @@ impl Document for Renavam {
 /// - `0`, quando `resto == 10`;
 /// - `resto`, nos demais casos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 10 primeiros dígitos do RENAVAM.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o dígito verificador calculado (`0` quando o resto é 10; caso
 /// contrário, o resto).

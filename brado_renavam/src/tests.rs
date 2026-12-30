@@ -1,4 +1,4 @@
-//! Testes de integração do módulo RENAVAM.
+//! Testes unitários do documento RENAVAM.
 //!
 //! Todos os testes exercitam as funções do trait [`Document`]
 //! implementadas por [`Renavam`]. As funções livres do módulo `api` são
@@ -30,6 +30,8 @@ fn renavam_validate_2_invalid_renavams() {
         "7907233836:3",
         "AAAAAAAAAAA",
         "AAAAAAAAAA-A",
+        "00000000000",
+        "",
     ];
     for invalid_renavam in invalid_renavams {
         assert!(!Renavam::validate(invalid_renavam));
@@ -39,8 +41,8 @@ fn renavam_validate_2_invalid_renavams() {
 #[test]
 fn renavam_is_bare_1_valid_bare() {
     let documents = [
-        "79072338363", // Valid RENAVAM
-        "79072338362", // Invalid RENAVAM
+        "79072338363", // Valid
+        "79072338362",
     ];
     for document in documents {
         assert!(Renavam::is_bare(document));
@@ -50,10 +52,10 @@ fn renavam_is_bare_1_valid_bare() {
 #[test]
 fn renavam_is_bare_2_invalid_bare() {
     let documents = [
-        "7907233836-3", // Valid RENAVAM
-        "7907233836-2", // Invalid RENAVAM
-        "7907233836",   // Invalid RENAVAM
-        "790723383632", // Invalid RENAVAM
+        "7907233836-3", // Valid
+        "7907233836-2",
+        "7907233836",
+        "790723383632",
     ];
     for document in documents {
         assert!(!Renavam::is_bare(document));
@@ -63,8 +65,8 @@ fn renavam_is_bare_2_invalid_bare() {
 #[test]
 fn renavam_is_masked_1_valid_masked() {
     let documents = [
-        "7907233836-3", // Valid RENAVAM
-        "7907233836-2", // Invalid RENAVAM
+        "7907233836-3", // Valid
+        "7907233836-2",
     ];
     for document in documents {
         assert!(Renavam::is_masked(document));
@@ -74,15 +76,15 @@ fn renavam_is_masked_1_valid_masked() {
 #[test]
 fn renavam_is_masked_2_invalid_masked() {
     let documents = [
-        "79072338363",   // Valid RENAVAM
-        "79072338362",   // Invalid RENAVAM
-        "7907233836",    // Invalid RENAVAM
-        "790723383632",  // Invalid RENAVAM
-        "7907233836-",   // Invalid RENAVAM
-        "7907233836-32", // Invalid RENAVAM
-        "790723383-63",  // Invalid RENAVAM
-        "79072338363-",  // Invalid RENAVAM
-        "7907233836:3",  // Invalid RENAVAM
+        "79072338363", // Valid
+        "79072338362",
+        "7907233836",
+        "790723383632",
+        "7907233836-",
+        "7907233836-32",
+        "790723383-63",
+        "79072338363-",
+        "7907233836:3",
     ];
     for document in documents {
         assert!(!Renavam::is_masked(document));
@@ -106,10 +108,10 @@ fn renavam_mask_1_valid_mask() {
 #[test]
 fn renavam_mask_2_invalid_mask() {
     let documents = [
-        "7907233836-3", // Valid RENAVAM
-        "7907233836-2", // Invalid RENAVAM
-        "7907233836",   // Invalid RENAVAM
-        "790723383632", // Invalid RENAVAM
+        "7907233836-3", // Valid
+        "7907233836-2",
+        "7907233836",
+        "790723383632",
     ];
     for document in documents {
         let result = Renavam::mask(document);

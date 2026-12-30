@@ -2,7 +2,7 @@
 
 use brado_core::Document;
 use brado_core::common::{
-    get_digits, get_symbols, random_decimal_vector, to_decimal,
+    get_digits, get_symbols, is_repeated, random_decimal_vector, to_decimal,
 };
 
 const CERTIDAO_SIZE: usize = 32;
@@ -29,15 +29,15 @@ impl Document for Certidao {
     const NAME: &'static str = "Certidão";
     const SIZE: usize = CERTIDAO_SIZE;
 
-    /// Verifica se um documento é uma Certidão válido.
+    /// Verifica se um documento é uma Certidão válida.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
-    /// Retorna `true` se `doc` for uma Certidão válido; caso contrário, `false`.
+    /// Retorna `true` se `doc` for uma Certidão válida; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -47,7 +47,7 @@ impl Document for Certidao {
 
         let digits: Vec<u16> = get_digits(doc, to_decimal);
 
-        if digits.len() != CERTIDAO_SIZE {
+        if digits.len() != CERTIDAO_SIZE || is_repeated(&digits) {
             return false;
         }
 
@@ -58,11 +58,11 @@ impl Document for Certidao {
 
     /// Verifica se um documento está no formato sem máscara (bare) de Certidão.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato sem máscara (32 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
@@ -72,11 +72,11 @@ impl Document for Certidao {
 
     /// Verifica se um documento está no formato mascarado de Certidão.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato mascarado de Certidão; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
@@ -99,15 +99,15 @@ impl Document for Certidao {
 
     /// Aplica a máscara de Certidão a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -133,7 +133,7 @@ impl Document for Certidao {
 
     /// Gera uma Certidão válida aleatória, sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -150,7 +150,7 @@ impl Document for Certidao {
 
     /// Gera uma Certidão válida aleatória, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -164,11 +164,11 @@ impl Document for Certidao {
 /// documento; o segundo (`d31`) é calculado a partir desses 30 dígitos
 /// acrescidos de `d30`.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 30 primeiros dígitos da certidão.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d30, d31)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -195,12 +195,12 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 /// - `1`, quando `resto > 9` (ou seja, quando o resto é `10`);
 /// - `resto`, nos demais casos (`0..=9`).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os dígitos base usados no cálculo (por exemplo,
 ///   os 30 dígitos iniciais da certidão, ou esses 30 acrescidos de `d30`).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o dígito verificador calculado (`1` quando o resto é 10; caso
 /// contrário, o resto `0..=9`).

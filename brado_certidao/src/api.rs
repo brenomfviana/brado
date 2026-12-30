@@ -10,15 +10,15 @@ use crate::Certidao;
 
 /// Realiza a validação de uma Certidão.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - Certidão a validar, com ou sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` for uma Certidão válida; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Certidões válidas:
 /// ```
@@ -43,18 +43,18 @@ pub fn validate(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser uma Certidão sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de
 /// Certidão; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// Certidões válidas:
+/// No formato sem máscara:
 /// ```
 /// let result = brado_certidao::is_bare("21924201552023106304243115818536"); // true
 /// assert!(result);
@@ -63,7 +63,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Certidões inválidas:
+/// Fora do formato sem máscara:
 /// ```
 /// let result = brado_certidao::is_bare("21924201552023106304243115818535"); // true
 /// assert!(result);
@@ -74,18 +74,18 @@ pub fn is_bare(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser uma Certidão com símbolos (mascarada).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato mascarado de Certidão; caso
 /// contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// Certidões válidas:
+/// No formato mascarado:
 /// ```
 /// let result = brado_certidao::is_masked("219242 01 55 2023 1 06304 243 1158185-36"); // true
 /// assert!(result);
@@ -94,7 +94,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Certidões inválidas:
+/// Fora do formato mascarado:
 /// ```
 /// let result = brado_certidao::is_masked("219242 01 55 2023 1 06304 243 1158185-35"); // true
 /// assert!(result);
@@ -105,20 +105,20 @@ pub fn is_masked(doc: &str) -> bool {
 
 /// Aplica a máscara de Certidão a um documento sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - Certidão sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `Ok(String)` com a Certidão mascarada.
 ///
-/// # Erros
+/// ## Erros
 ///
 /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
 /// esperado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Documento de 32 dígitos sem máscara:
 /// ```
@@ -131,7 +131,7 @@ pub fn is_masked(doc: &str) -> bool {
 ///
 /// Documento de 32 dígitos com máscara:
 /// ```should_panic
-/// let result = match brado_certidao::mask("219242 01 55 2023 1 06304 243 1158185-36") { // It panics!
+/// let result = match brado_certidao::mask("219242 01 55 2023 1 06304 243 1158185-36") { // Entra em pânico ao converter o `Err`
 ///     Ok(doc) => doc,
 ///     Err(e) => panic!("{}", e),
 /// };
@@ -142,11 +142,11 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
 
 /// Gera uma Certidão aleatória sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com uma Certidão válida gerada, sem símbolos.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_certidao::generate(); // "21924201552023106304243115818536"
@@ -158,11 +158,11 @@ pub fn generate() -> String {
 
 /// Gera uma Certidão aleatória com máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com uma Certidão válida gerada, no formato mascarado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_certidao::generate_masked(); // "219242 01 55 2023 1 06304 243 1158185-36"

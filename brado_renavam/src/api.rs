@@ -10,15 +10,15 @@ use crate::Renavam;
 
 /// Realiza a validação de um RENAVAM.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - RENAVAM a validar, com ou sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` for um RENAVAM válido; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// RENAVAMs válidos:
 /// ```
@@ -43,18 +43,18 @@ pub fn validate(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um RENAVAM sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de
 /// RENAVAM; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// RENAVAMs válidos:
+/// No formato sem máscara:
 /// ```
 /// let result = brado_renavam::is_bare("79072338363"); // true
 /// assert!(result);
@@ -63,7 +63,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// RENAVAMs inválidos:
+/// Fora do formato sem máscara:
 /// ```
 /// let result = brado_renavam::is_bare("79072338362"); // true
 /// assert!(result);
@@ -74,18 +74,18 @@ pub fn is_bare(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um RENAVAM com símbolos (mascarado).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato mascarado de RENAVAM; caso
 /// contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// RENAVAMs válidos:
+/// No formato mascarado:
 /// ```
 /// let result = brado_renavam::is_masked("7907233836-3"); // true
 /// assert!(result);
@@ -94,7 +94,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// RENAVAMs inválidos:
+/// Fora do formato mascarado:
 /// ```
 /// let result = brado_renavam::is_masked("7907233836-2"); // true
 /// assert!(result);
@@ -105,20 +105,20 @@ pub fn is_masked(doc: &str) -> bool {
 
 /// Aplica a máscara de RENAVAM a um documento sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - RENAVAM sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `Ok(String)` com o RENAVAM mascarado.
 ///
-/// # Erros
+/// ## Erros
 ///
 /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
 /// esperado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Documento de 11 dígitos sem máscara:
 /// ```
@@ -131,7 +131,7 @@ pub fn is_masked(doc: &str) -> bool {
 ///
 /// Documento de 11 dígitos com máscara:
 /// ```should_panic
-/// let result = match brado_renavam::mask("7907233836-3") { // It panics!
+/// let result = match brado_renavam::mask("7907233836-3") { // Entra em pânico ao converter o `Err`
 ///     Ok(doc) => doc,
 ///     Err(e) => panic!("{}", e),
 /// };
@@ -142,11 +142,11 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
 
 /// Gera um RENAVAM aleatório sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um RENAVAM válido gerado, sem símbolos.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_renavam::generate(); // "79072338363"
@@ -158,11 +158,11 @@ pub fn generate() -> String {
 
 /// Gera um RENAVAM aleatório com máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um RENAVAM válido gerado, no formato mascarado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_renavam::generate_masked(); // "7907233836-3"
