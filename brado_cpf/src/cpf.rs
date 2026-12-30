@@ -31,11 +31,11 @@ impl Document for Cpf {
 
     /// Verifica se um documento é um CPF válido.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` for um CPF válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
@@ -58,11 +58,11 @@ impl Document for Cpf {
 
     /// Verifica se um documento está no formato sem máscara (bare) de CPF.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato sem máscara (11 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
@@ -72,11 +72,11 @@ impl Document for Cpf {
 
     /// Verifica se um documento está no formato mascarado de CPF (`XXX.XXX.XXX-XX`).
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato mascarado de CPF; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
@@ -94,15 +94,15 @@ impl Document for Cpf {
 
     /// Aplica a máscara de CPF a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -123,7 +123,7 @@ impl Document for Cpf {
 
     /// Gera um CPF válido aleatório, sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -139,7 +139,7 @@ impl Document for Cpf {
 
     /// Gera um CPF válido aleatório, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -153,11 +153,11 @@ impl Document for Cpf {
 /// documento; o segundo (`d11`) é calculado a partir desses 9 dígitos
 /// acrescidos de `d10`.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 9 primeiros dígitos do CPF.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d10, d11)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -184,14 +184,14 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 /// Após a soma, calcula-se `resto = (soma * 10) % 11`. O dígito verificador
 /// retornado é:
 /// - `0`, quando `resto == 10`;
-/// - `resto`, nos demais casos (`0..=9`, exceto o mapeamento acima).
+/// - `resto`, nos demais casos (`0..=9`).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os dígitos base usados no cálculo (por exemplo,
 ///   os 9 dígitos iniciais do CPF, ou esses 9 acrescidos de `d10`).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o dígito verificador calculado (`0` quando o resto é 10; caso
 /// contrário, o resto `0..=9`).

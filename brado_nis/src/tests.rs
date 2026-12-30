@@ -1,4 +1,4 @@
-//! Testes de integração do módulo NIS.
+//! Testes unitários do documento NIS.
 //!
 //! Todos os testes exercitam as funções do trait [`Document`]
 //! implementadas por [`Nis`]. As funções livres do módulo `api` são
@@ -49,8 +49,8 @@ fn nis_validate_3_invalid_niss_repeated_numbers() {
 #[test]
 fn nis_is_bare_1_valid_bare() {
     let documents = [
-        "40865658047", // Valid NIS/NIT/PIS/PASEP
-        "40865658046", // Invalid NIS/NIT/PIS/PASEP
+        "40865658047", // Valid
+        "40865658046",
     ];
     for document in documents {
         assert!(Nis::is_bare(document));
@@ -60,13 +60,13 @@ fn nis_is_bare_1_valid_bare() {
 #[test]
 fn nis_is_bare_2_invalid_bare() {
     let documents = [
-        "408.65658.04-7", // Valid NIS/NIT/PIS/PASEP
-        "408.65658.04-6", // Invalid NIS/NIT/PIS/PASEP
-        "408.65658047",   // Invalid NIS/NIT/PIS/PASEP
-        "40865658.047",   // Invalid NIS/NIT/PIS/PASEP
-        "4086565804-7",   // Invalid NIS/NIT/PIS/PASEP
-        "4086565804",     // Invalid NIS/NIT/PIS/PASEP
-        "408656580476",   // Invalid NIS/NIT/PIS/PASEP
+        "408.65658.04-7", // Valid
+        "408.65658.04-6",
+        "408.65658047",
+        "40865658.047",
+        "4086565804-7",
+        "4086565804",
+        "408656580476",
     ];
     for document in documents {
         assert!(!Nis::is_bare(document));
@@ -76,8 +76,8 @@ fn nis_is_bare_2_invalid_bare() {
 #[test]
 fn nis_is_masked_1_valid_masked() {
     let documents = [
-        "408.65658.04-7", // Valid NIS/NIT/PIS/PASEP
-        "408.65658.04-6", // Invalid NIS/NIT/PIS/PASEP
+        "408.65658.04-7", // Valid
+        "408.65658.04-6",
     ];
     for document in documents {
         assert!(Nis::is_masked(document));
@@ -87,20 +87,20 @@ fn nis_is_masked_1_valid_masked() {
 #[test]
 fn nis_is_masked_2_invalid_masked() {
     let documents = [
-        "40865658047",     // Valid NIS/NIT/PIS/PASEP
-        "40865658046",     // Invalid NIS/NIT/PIS/PASEP
-        "408.65658047",    // Invalid NIS/NIT/PIS/PASEP
-        "40865658.047",    // Invalid NIS/NIT/PIS/PASEP
-        "4086565804-7",    // Invalid NIS/NIT/PIS/PASEP
-        "4086565804",      // Invalid NIS/NIT/PIS/PASEP
-        "408656580476",    // Invalid NIS/NIT/PIS/PASEP
-        "408.65658.04-",   // Invalid NIS/NIT/PIS/PASEP
-        "408.65658.04-76", // Invalid NIS/NIT/PIS/PASEP
-        "40.86565.80-47",  // Invalid NIS/NIT/PIS/PASEP
-        "4086.56580.47-",  // Invalid NIS/NIT/PIS/PASEP
-        "408:65658.04-7",  // Invalid NIS/NIT/PIS/PASEP
-        "408.65658:04-7",  // Invalid NIS/NIT/PIS/PASEP
-        "408.65658.04:7",  // Invalid NIS/NIT/PIS/PASEP
+        "40865658047", // Valid
+        "40865658046",
+        "408.65658047",
+        "40865658.047",
+        "4086565804-7",
+        "4086565804",
+        "408656580476",
+        "408.65658.04-",
+        "408.65658.04-76",
+        "40.86565.80-47",
+        "4086.56580.47-",
+        "408:65658.04-7",
+        "408.65658:04-7",
+        "408.65658.04:7",
     ];
     for document in documents {
         assert!(!Nis::is_masked(document));
@@ -118,10 +118,10 @@ fn nis_mask_1_valid_mask() {
 #[test]
 fn nis_mask_2_invalid_mask() {
     let documents = [
-        "408.65658.04-7", // Valid NIS/NIT/PIS/PASEP
-        "408.65658.04-6", // Invalid NIS/NIT/PIS/PASEP
-        "4086565804",     // Invalid NIS/NIT/PIS/PASEP
-        "408656580476",   // Invalid NIS/NIT/PIS/PASEP
+        "408.65658.04-7", // Valid
+        "408.65658.04-6",
+        "4086565804",
+        "408656580476",
     ];
     for document in documents {
         let result = Nis::mask(document);

@@ -9,16 +9,16 @@ use crate::Nis;
 
 /// Realiza a validação de um NIS/NIT/PIS/PASEP.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - NIS/NIT/PIS/PASEP a validar, com ou sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` for um NIS/NIT/PIS/PASEP válido; caso contrário,
 /// `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Números NIS/NIT/PIS/PASEP válidos:
 /// ```
@@ -43,18 +43,18 @@ pub fn validate(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um NIS/NIT/PIS/PASEP sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de
 /// NIS/NIT/PIS/PASEP; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// Números NIS/NIT/PIS/PASEP válidos:
+/// No formato sem máscara:
 /// ```
 /// let result = brado_nis::is_bare("40865658047"); // true
 /// assert!(result);
@@ -63,7 +63,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Números NIS/NIT/PIS/PASEP inválidos:
+/// Fora do formato sem máscara:
 /// ```
 /// let result = brado_nis::is_bare("40865658046"); // true
 /// assert!(result);
@@ -74,18 +74,18 @@ pub fn is_bare(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um NIS/NIT/PIS/PASEP com símbolos (mascarado).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato mascarado de
 /// NIS/NIT/PIS/PASEP; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// Números NIS/NIT/PIS/PASEP válidos:
+/// No formato mascarado:
 /// ```
 /// let result = brado_nis::is_masked("408.65658.04-7"); // true
 /// assert!(result);
@@ -94,7 +94,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// Números NIS/NIT/PIS/PASEP inválidos:
+/// Fora do formato mascarado:
 /// ```
 /// let result = brado_nis::is_masked("408.65658.04-6"); // true
 /// assert!(result);
@@ -105,20 +105,20 @@ pub fn is_masked(doc: &str) -> bool {
 
 /// Aplica a máscara de NIS/NIT/PIS/PASEP a um documento sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - NIS/NIT/PIS/PASEP sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `Ok(String)` com o NIS/NIT/PIS/PASEP mascarado.
 ///
-/// # Erros
+/// ## Erros
 ///
 /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
 /// esperado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Documento de 11 dígitos sem máscara:
 /// ```
@@ -131,7 +131,7 @@ pub fn is_masked(doc: &str) -> bool {
 ///
 /// Documento de 11 dígitos com máscara:
 /// ```should_panic
-/// let result = match brado_nis::mask("408.65658.04-7") { // It panics!
+/// let result = match brado_nis::mask("408.65658.04-7") { // Entra em pânico ao converter o `Err`
 ///     Ok(doc) => doc,
 ///     Err(e) => panic!("{}", e),
 /// };
@@ -142,11 +142,11 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
 
 /// Gera um NIS/NIT/PIS/PASEP aleatório sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um NIS/NIT/PIS/PASEP válido gerado, sem símbolos.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_nis::generate(); // "40865658047"
@@ -158,12 +158,12 @@ pub fn generate() -> String {
 
 /// Gera um NIS/NIT/PIS/PASEP aleatório com máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um NIS/NIT/PIS/PASEP válido gerado, no formato
 /// mascarado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_nis::generate_masked(); // "408.65658.04-7"

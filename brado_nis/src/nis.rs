@@ -31,11 +31,11 @@ impl Document for Nis {
 
     /// Verifica se um documento é um NIS/NIT/PIS/PASEP válido.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` for um NIS/NIT/PIS/PASEP válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
@@ -58,11 +58,11 @@ impl Document for Nis {
 
     /// Verifica se um documento está no formato sem máscara (bare) de NIS/NIT/PIS/PASEP.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato sem máscara (11 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
@@ -72,11 +72,11 @@ impl Document for Nis {
 
     /// Verifica se um documento está no formato mascarado de NIS/NIT/PIS/PASEP (`XXX.XXXXX.XX-X`).
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato mascarado de NIS/NIT/PIS/PASEP; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
@@ -94,15 +94,15 @@ impl Document for Nis {
 
     /// Aplica a máscara de NIS/NIT/PIS/PASEP a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -125,7 +125,7 @@ impl Document for Nis {
 
     /// Gera um NIS/NIT/PIS/PASEP válido aleatório, sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -140,7 +140,7 @@ impl Document for Nis {
 
     /// Gera um NIS/NIT/PIS/PASEP válido aleatório, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -161,11 +161,11 @@ impl Document for Nis {
 /// - `11 - resto`, quando `resto >= 2` (resultado no intervalo `1..=9`);
 /// - `0`, quando `resto < 2` (isto é, resto `0` ou `1`).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 10 primeiros dígitos do NIS/NIT/PIS/PASEP.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o dígito verificador calculado (`11 - resto` quando `resto >= 2`;
 /// caso contrário, `0`).

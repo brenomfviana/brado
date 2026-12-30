@@ -29,15 +29,15 @@ impl Document for Cnh {
     const NAME: &'static str = "CNH";
     const SIZE: usize = CNH_SIZE;
 
-    /// Verifica se um documento é uma CNH válido.
+    /// Verifica se um documento é uma CNH válida.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
-    /// Retorna `true` se `doc` for uma CNH válido; caso contrário, `false`.
+    /// Retorna `true` se `doc` for uma CNH válida; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
         let size: usize = doc.chars().count();
 
@@ -58,11 +58,11 @@ impl Document for Cnh {
 
     /// Verifica se um documento está no formato sem máscara (bare) de CNH.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato sem máscara (11 dígitos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
@@ -72,11 +72,11 @@ impl Document for Cnh {
 
     /// Verifica se um documento está no formato mascarado de CNH (`XXX XXX XXX XX`).
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` corresponder ao formato mascarado de CNH; caso contrário, `false`.
     fn is_masked(doc: &str) -> bool {
@@ -94,15 +94,15 @@ impl Document for Cnh {
 
     /// Aplica a máscara de CNH a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -123,7 +123,7 @@ impl Document for Cnh {
 
     /// Gera uma CNH válida aleatória, sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -141,7 +141,7 @@ impl Document for Cnh {
 
     /// Gera uma CNH válida aleatória, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -154,11 +154,11 @@ impl Document for Cnh {
 /// Calcula `d10` e o fator de desconto (`dsc`) a partir dos 9 primeiros
 /// dígitos e, em seguida, calcula `d11` usando o mesmo prefixo e `dsc`.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 9 primeiros dígitos da CNH.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d10, d11)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -185,11 +185,11 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 /// O fator `dsc` (desconto) não faz parte do número da CNH; ele é usado apenas
 /// no cálculo do segundo dígito verificador.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 9 primeiros dígitos da CNH.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `(d10, dsc)`, onde `d10` é o primeiro dígito verificador e `dsc`
 /// é o fator de desconto usado no cálculo de `d11`.
@@ -215,7 +215,7 @@ fn generate_first_digit(doc_slice: &[u16]) -> (u16, u16) {
 /// ponderada com pesos crescentes de `1` a `9`:
 ///
 /// - peso da posição `i` (1-based, de 1 a 9): `i`
-///   (ou seja, `1, 2, 3, 4, 5, 6, 7, 8, 9` sobre `doc_slice[0..8]`);
+///   (ou seja, `1, 2, 3, 4, 5, 6, 7, 8, 9` sobre `doc_slice[0..9]`);
 /// - `soma = Σ (dígito_(i-1) * i)`;
 /// - `resto = soma % 11`.
 ///
@@ -228,12 +228,12 @@ fn generate_first_digit(doc_slice: &[u16]) -> (u16, u16) {
 /// - `0`, quando `valor >= 10`;
 /// - `valor`, caso contrário.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 9 primeiros dígitos da CNH.
 /// * `dsc` - Fator de desconto produzido por [`generate_first_digit`].
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o segundo dígito verificador `d11` (`0` quando o valor ajustado é
 /// >= 10; caso contrário, o valor ajustado).
