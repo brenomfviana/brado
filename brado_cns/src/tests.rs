@@ -1,4 +1,4 @@
-//! Testes de integração do módulo CNS.
+//! Testes unitários do documento CNS.
 //!
 //! Todos os testes exercitam as funções do trait [`Document`]
 //! implementadas por [`Cns`]. As funções livres do módulo `api` são
@@ -46,8 +46,8 @@ fn cns_validate_2_invalid_cnss() {
 #[test]
 fn cns_is_bare_1_valid_bare() {
     let documents = [
-        "144082627260004", // Valid CNS
-        "144082627260003", // Invalid CNS
+        "144082627260004", // Valid
+        "144082627260003",
     ];
     for document in documents {
         assert!(Cns::is_bare(document));
@@ -57,13 +57,13 @@ fn cns_is_bare_1_valid_bare() {
 #[test]
 fn cns_is_bare_2_invalid_bare() {
     let documents = [
-        "144 0826 2726 0004", // Valid CNS
-        "144 0826 2726 0003", // Invalid CNS
-        "144 082627260004",   // Invalid CNS
-        "1440826 27260004",   // Invalid CNS
-        "14408262726 0004",   // Invalid CNS
-        "14408262726000",     // Invalid CNS
-        "1440826272600043",   // Invalid CNS
+        "144 0826 2726 0004", // Valid
+        "144 0826 2726 0003",
+        "144 082627260004",
+        "1440826 27260004",
+        "14408262726 0004",
+        "14408262726000",
+        "1440826272600043",
     ];
     for document in documents {
         assert!(!Cns::is_bare(document));
@@ -73,8 +73,8 @@ fn cns_is_bare_2_invalid_bare() {
 #[test]
 fn cns_is_masked_1_valid_masked() {
     let documents = [
-        "144 0826 2726 0004", // Valid CNS
-        "144 0826 2726 0003", // Invalid CNS
+        "144 0826 2726 0004", // Valid
+        "144 0826 2726 0003",
     ];
     for document in documents {
         assert!(Cns::is_masked(document));
@@ -84,20 +84,20 @@ fn cns_is_masked_1_valid_masked() {
 #[test]
 fn cns_is_masked_2_invalid_masked() {
     let documents = [
-        "144082627260004",     // Valid CNS
-        "144082627260003",     // Invalid CNS
-        "144 082627260004",    // Invalid CNS
-        "1440826 27260004",    // Invalid CNS
-        "14408262726 0004",    // Invalid CNS
-        "14408262726000",      // Invalid CNS
-        "1440826272600043",    // Invalid CNS
-        "144 0826 2726 000",   // Invalid CNS
-        "144 0826 2726 00043", // Invalid CNS
-        "14 4082 6272 60004",  // Invalid CNS
-        "1440 8262 7260 004",  // Invalid CNS
-        "144:0826 2726 0004",  // Invalid CNS
-        "144 0826:2726 0004",  // Invalid CNS
-        "144 0826 2726:0004",  // Invalid CNS
+        "144082627260004", // Valid
+        "144082627260003",
+        "144 082627260004",
+        "1440826 27260004",
+        "14408262726 0004",
+        "14408262726000",
+        "1440826272600043",
+        "144 0826 2726 000",
+        "144 0826 2726 00043",
+        "14 4082 6272 60004",
+        "1440 8262 7260 004",
+        "144:0826 2726 0004",
+        "144 0826:2726 0004",
+        "144 0826 2726:0004",
     ];
     for document in documents {
         assert!(!Cns::is_masked(document));
@@ -118,10 +118,10 @@ fn cns_mask_1_valid_mask() {
 #[test]
 fn cns_mask_2_invalid_mask() {
     let documents = [
-        "144 0826 2726 0004", // Valid CNS
-        "144 0826 2726 0003", // Invalid CNS
-        "14408262726000",     // Invalid CNS
-        "1440826272600043",   // Invalid CNS
+        "144 0826 2726 0004", // Valid
+        "144 0826 2726 0003",
+        "14408262726000",
+        "1440826272600043",
     ];
     for document in documents {
         let result = Cns::mask(document);

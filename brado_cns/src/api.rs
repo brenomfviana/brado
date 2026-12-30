@@ -9,15 +9,15 @@ use crate::Cns;
 
 /// Realiza a validação de um CNS.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - CNS a validar, com ou sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` for um CNS válido; caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// CNSs válidos:
 /// ```
@@ -42,18 +42,18 @@ pub fn validate(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um CNS sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de CNS;
 /// caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// CNSs válidos:
+/// No formato sem máscara:
 /// ```
 /// let result = brado_cns::is_bare("144082627260004"); // true
 /// assert!(result);
@@ -62,7 +62,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// CNSs inválidos:
+/// Fora do formato sem máscara:
 /// ```
 /// let result = brado_cns::is_bare("144082627260005"); // true
 /// assert!(result);
@@ -73,18 +73,18 @@ pub fn is_bare(doc: &str) -> bool {
 
 /// Verifica se um valor pode ser um CNS com símbolos (mascarado).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `doc` corresponder ao formato mascarado de CNS; caso
 /// contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
-/// CNSs válidos:
+/// No formato mascarado:
 /// ```
 /// let result = brado_cns::is_masked("144 0826 2726 0004"); // true
 /// assert!(result);
@@ -93,7 +93,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// CNSs inválidos:
+/// Fora do formato mascarado:
 /// ```
 /// let result = brado_cns::is_masked("144 0826 2726 0005"); // true
 /// assert!(result);
@@ -104,20 +104,20 @@ pub fn is_masked(doc: &str) -> bool {
 
 /// Aplica a máscara de CNS a um documento sem símbolos.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - CNS sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `Ok(String)` com o CNS mascarado.
 ///
-/// # Erros
+/// ## Erros
 ///
 /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
 /// esperado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// Documento de 15 dígitos sem máscara:
 /// ```
@@ -130,7 +130,7 @@ pub fn is_masked(doc: &str) -> bool {
 ///
 /// Documento de 15 dígitos com máscara:
 /// ```should_panic
-/// let result = match brado_cns::mask("144 0826 2726 0004") { // It panics!
+/// let result = match brado_cns::mask("144 0826 2726 0004") { // Entra em pânico ao converter o `Err`
 ///     Ok(doc) => doc,
 ///     Err(e) => panic!("{}", e),
 /// };
@@ -141,11 +141,11 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
 
 /// Gera um CNS aleatório sem máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um CNS válido gerado, sem símbolos.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_cns::generate(); // "144082627260004"
@@ -157,11 +157,11 @@ pub fn generate() -> String {
 
 /// Gera um CNS aleatório com máscara.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna uma `String` com um CNS válido gerado, no formato mascarado.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// let result = brado_cns::generate_masked(); // "144 0826 2726 0004"
