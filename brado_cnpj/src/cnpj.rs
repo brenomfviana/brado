@@ -3,7 +3,6 @@
 use brado_core::Document;
 use brado_core::common::{
     get_digits, get_symbols, is_repeated, random_string_from_alphabet,
-    to_decimal,
 };
 
 const CNPJ_SIZE: usize = 14;
@@ -32,11 +31,11 @@ impl Document for Cnpj {
 
     /// Verifica se um documento é um CNPJ válido.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a validar, com ou sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `true` se `doc` for um CNPJ válido; caso contrário, `false`.
     fn validate(doc: &str) -> bool {
@@ -59,42 +58,45 @@ impl Document for Cnpj {
 
     /// Verifica se um documento está no formato sem máscara (bare) de CNPJ.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento a verificar.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
-    /// Retorna `true` se `doc` corresponder ao formato sem máscara (14 caracteres válidos); caso contrário, `false`.
+    /// Retorna `true` se `doc` corresponder ao formato sem máscara (14
+    /// caracteres, sendo dígitos `0-9` ou letras maiúsculas `A-Z` nos 12
+    /// primeiros e dígitos `0-9` nos 2 últimos); caso contrário, `false`.
     fn is_bare(doc: &str) -> bool {
-        doc.chars().count() == CNPJ_SIZE
-            && get_digits(doc, to_cnpj_digit).len() == CNPJ_SIZE
-    }
-
-    /// Verifica se um documento está no formato mascarado de CNPJ (`XX.XXX.XXX/XXXX-XX`).
-    ///
-    /// # Argumentos
-    ///
-    /// * `doc` - Documento a verificar.
-    ///
-    /// # Retorno
-    ///
-    /// Retorna `true` se `doc` corresponder ao formato mascarado de CNPJ; caso contrário, `false`.
-    fn is_masked(doc: &str) -> bool {
-        let div: usize = doc.chars().count() - 2;
-        let doc_slice1 = &doc[..div];
-        let doc_slice2 = &doc[div..];
-
-        let mut symbols: Vec<(usize, char)> =
-            get_symbols(doc_slice1, to_cnpj_digit);
-
-        for symbol in get_symbols(doc_slice2, to_decimal) {
-            symbols.push(symbol);
+        if doc.chars().count() != CNPJ_SIZE {
+            return false;
         }
 
         let digits: Vec<u16> = get_digits(doc, to_cnpj_digit);
 
-        if symbols.len() != 4 || digits.len() != CNPJ_SIZE {
+        digits.len() == CNPJ_SIZE && digits[12] <= 9 && digits[13] <= 9
+    }
+
+    /// Verifica se um documento está no formato mascarado de CNPJ
+    /// (`SS.SSS.SSS/SSSS-NN`, em que `S` é dígito ou letra maiúscula e `N` é
+    /// dígito).
+    ///
+    /// ## Argumentos
+    ///
+    /// * `doc` - Documento a verificar.
+    ///
+    /// ## Retorno
+    ///
+    /// Retorna `true` se `doc` corresponder ao formato mascarado de CNPJ; caso contrário, `false`.
+    fn is_masked(doc: &str) -> bool {
+        let symbols: Vec<(usize, char)> = get_symbols(doc, to_cnpj_digit);
+        let digits: Vec<u16> = get_digits(doc, to_cnpj_digit);
+
+        if symbols.len() != 4
+            || digits.len() != CNPJ_SIZE
+            || digits[12] > 9
+            || digits[13] > 9
+        {
             return false;
         }
 
@@ -106,15 +108,15 @@ impl Document for Cnpj {
 
     /// Aplica a máscara de CNPJ a um documento sem máscara.
     ///
-    /// # Argumentos
+    /// ## Argumentos
     ///
     /// * `doc` - Documento sem máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna `Ok(String)` com o documento mascarado.
     ///
-    /// # Erros
+    /// ## Erros
     ///
     /// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara esperado.
     fn mask(doc: &str) -> Result<String, &'static str> {
@@ -136,7 +138,10 @@ impl Document for Cnpj {
 
     /// Gera um CNPJ válido aleatório, sem máscara.
     ///
-    /// # Retorno
+    /// Os 12 primeiros caracteres podem ser dígitos ou letras maiúsculas
+    /// (CNPJ alfanumérico); os 2 últimos são os dígitos verificadores.
+    ///
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, sem símbolos.
     fn generate() -> String {
@@ -149,7 +154,7 @@ impl Document for Cnpj {
 
     /// Gera um CNPJ válido aleatório, com máscara.
     ///
-    /// # Retorno
+    /// ## Retorno
     ///
     /// Retorna uma `String` com o documento gerado, no formato mascarado.
     fn generate_masked() -> String {
@@ -157,45 +162,37 @@ impl Document for Cnpj {
     }
 }
 
-/// Retorna o alfabeto de caracteres válidos para o CNPJ alfanumérico.
+/// Retorna o alfabeto de caracteres válidos para os 12 primeiros caracteres
+/// do CNPJ alfanumérico.
 ///
-/// Inclui os dígitos `0-9` e as letras `A-Z` usadas na geração/representação
-/// alfanumérica.
+/// Inclui os dígitos `0-9` e as letras maiúsculas `A-Z`.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna um `Vec<char>` com os caracteres do alfabeto.
 fn alphabet() -> Vec<char> {
-    vec![
-        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D',
-        'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S',
-        'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-    ]
+    ('0'..='9').chain('A'..='Z').collect()
 }
 
-/// Converte um caractere em um dígito válido de CNPJ.
+/// Converte um caractere no valor numérico usado no cálculo do CNPJ
+/// alfanumérico.
 ///
-/// CNPJ alfanumérico: `SS.SSS.SSS/SSSS-NN`, onde `N` é número e `S` é letra
-/// ou número.
+/// CNPJ alfanumérico: `SS.SSS.SSS/SSSS-NN`, em que `S` é dígito ou letra
+/// maiúscula e `N` é dígito. Para os caracteres aceitos, o valor é o código
+/// ASCII menos 48: `'0'=0`, ..., `'9'=9`, `'A'=17`, ..., `'Z'=42`.
 ///
-/// A conversão segue a regra do CNPJ alfanumérico: usa-se o valor do caractere
-/// na tabela ASCII e subtrai-se 48. Assim, `'0'=0`, `'1'=1`, ..., `'A'=17`,
-/// `'B'=18`, etc.
-///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `c` - Caractere a converter.
 ///
-/// # Retorno
+/// ## Retorno
 ///
-/// Retorna `Some(valor)` com o dígito/valor numérico correspondente; para
-/// caracteres fora do tratamento ASCII esperado, tenta a conversão decimal e
-/// pode retornar `None`.
+/// Retorna `Some(valor)` com o valor numérico correspondente para `'0'..='9'`
+/// ou `'A'..='Z'`; caso contrário, `None`.
 fn to_cnpj_digit(c: char) -> Option<u16> {
-    let n = c as u16;
-    match n >= 48 {
-        true => Some(n - 48),
-        false => to_decimal(c),
+    match c {
+        '0'..='9' | 'A'..='Z' => Some(c as u16 - 48),
+        _ => None,
     }
 }
 
@@ -204,11 +201,11 @@ fn to_cnpj_digit(c: char) -> Option<u16> {
 /// Calcula `d13` a partir dos 12 primeiros caracteres/valores e `d14` a partir
 /// desses 12 acrescidos de `d13`, usando os pesos específicos do CNPJ.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc_slice` - Fatia com os 12 primeiros valores do CNPJ (já convertidos).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o par de dígitos verificadores `(d13, d14)`.
 fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
@@ -239,13 +236,13 @@ fn generate_check_digits(doc_slice: &[u16]) -> (u16, u16) {
 /// pesos do CNPJ (por exemplo, `[5,4,3,2,9,8,7,6,5,4,3,2]` para o 13º dígito
 /// e `[6,5,4,3,2,9,8,7,6,5,4,3,2]` para o 14º, já incluindo o 13º).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
-/// * `doc_slice` - Fatia com os dígitos/caracteres numéricos (valores 0–35 no
-///   esquema alfanumérico) usados no cálculo, na ordem do documento.
+/// * `doc_slice` - Fatia com os valores numéricos usados no cálculo, na ordem
+///   do documento (`0..=9` para dígitos e `17..=42` para letras `A-Z`).
 /// * `weights` - Pesos aplicados a cada posição correspondente de `doc_slice`.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna o dígito verificador calculado (`0` quando `resto < 2`; caso
 /// contrário, `11 - resto`).
