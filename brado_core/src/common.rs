@@ -7,16 +7,16 @@ const RADIX: u32 = 10;
 
 /// Verifica se todos os dígitos da fatia são iguais (sequência repetida).
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `digits` - Fatia de dígitos a verificar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `true` se `digits` contém exatamente um valor distinto (todos
 /// iguais); caso contrário, `false`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::is_repeated;
@@ -38,17 +38,17 @@ pub fn is_repeated(digits: &[u16]) -> bool {
 /// Cada caractere de `doc` é passado para `convert`; os valores `Some(...)`
 /// são coletados, na ordem, e os `None` são descartados.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String de entrada (com ou sem máscara).
 /// * `convert` - Função que converte um caractere em dígito (`Some`) ou
 ///   indica que o caractere deve ser ignorado (`None`).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna um vetor com os dígitos extraídos.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::{get_digits, to_decimal};
@@ -73,18 +73,18 @@ where
 ///
 /// Um caractere é considerado símbolo quando `convert` retorna `None` para ele.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String de entrada.
 /// * `convert` - Função usada para distinguir dígitos válidos (`Some`) de
 ///   símbolos (`None`).
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna um vetor de tuplas `(posição, caractere)` para cada símbolo, na
 /// ordem em que aparecem em `doc`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::{get_symbols, to_decimal};
@@ -110,16 +110,16 @@ where
 
 /// Converte um caractere em dígito decimal.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `c` - Caractere a converter.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna `Some(d)` com o valor decimal (`0..=9`) quando `c` é um dígito
 /// ASCII em base 10; caso contrário, `None`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::to_decimal;
@@ -139,17 +139,17 @@ pub fn to_decimal(c: char) -> Option<u16> {
 /// Cada caractere para o qual `convert` retorna `Some(d)` é convertido para
 /// sua representação em string e concatenado ao resultado.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `doc` - String de entrada (mascarada ou não).
 /// * `convert` - Função de conversão que seleciona/transforma os caracteres a
 ///   manter.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna a string "desmascarada".
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::{unmask, to_decimal};
@@ -174,15 +174,15 @@ where
 ///
 /// Cada elemento é um valor em `0..=9`.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `size` - Quantidade de dígitos a gerar.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna um `Vec<u16>` com `size` dígitos aleatórios.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::random_decimal_vector;
@@ -201,19 +201,19 @@ pub fn random_decimal_vector(size: usize) -> Vec<u16> {
 
 /// Seleciona aleatoriamente um elemento de uma fatia.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `options` - Fatia de opções possíveis.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna um clone do elemento selecionado.
 ///
-/// # Pânico
+/// ## Pânico
 ///
 /// Entra em pânico se `options` estiver vazia.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::random_element_from_vector;
@@ -236,20 +236,20 @@ where
 /// Seleciona `size` elementos aleatórios de `alphabet` (com reposição) e
 /// concatena suas representações em string.
 ///
-/// # Argumentos
+/// ## Argumentos
 ///
 /// * `size` - Quantidade de elementos a selecionar.
 /// * `alphabet` - Fatia com os elementos possíveis.
 ///
-/// # Retorno
+/// ## Retorno
 ///
 /// Retorna a string gerada.
 ///
-/// # Pânico
+/// ## Pânico
 ///
 /// Entra em pânico se `alphabet` estiver vazia e `size > 0`.
 ///
-/// # Exemplos
+/// ## Exemplos
 ///
 /// ```
 /// use brado_core::common::random_string_from_alphabet;
