@@ -1,7 +1,0 @@
-[package]
-name = "example_brado_derive"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-brado = { path = "../../brado", default-features = false, features = ["derive", "cpf", "cnpj"] }

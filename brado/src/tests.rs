@@ -217,3 +217,85 @@ fn docs_is_certidao_1_validate() {
         "21924201552023106304243115818535"
     ));
 }
+
+#[cfg(all(feature = "derive", feature = "cpf", feature = "cnpj"))]
+#[test]
+fn brado_derive_multiple_documents_1_validate() {
+    use crate::Brado;
+
+    #[derive(Brado)]
+    struct Cadastro {
+        #[brado(documents = ["cpf", "cnpj"])]
+        documento: String,
+    }
+
+    let cpf = Cadastro {
+        documento: String::from("639.292.470-11"),
+    };
+    let cnpj = Cadastro {
+        documento: String::from("05.200.851/0001-00"),
+    };
+    let invalido = Cadastro {
+        documento: String::from("639.292.470-10"),
+    };
+
+    assert!(cpf.validate());
+    assert!(cnpj.validate());
+    assert!(!invalido.validate());
+}
+
+#[cfg(all(feature = "derive", feature = "cpf", feature = "cnpj"))]
+#[test]
+fn brado_derive_repeated_document_1_validate() {
+    use crate::Brado;
+
+    #[derive(Brado)]
+    struct Cadastro {
+        #[brado(document = "cpf")]
+        #[brado(document = "cnpj")]
+        documento: String,
+    }
+
+    let cpf = Cadastro {
+        documento: String::from("63929247011"),
+    };
+    let cnpj = Cadastro {
+        documento: String::from("05200851000100"),
+    };
+    let invalido = Cadastro {
+        documento: String::from("05200851000101"),
+    };
+
+    assert!(cpf.validate());
+    assert!(cnpj.validate());
+    assert!(!invalido.validate());
+}
+
+#[cfg(all(feature = "derive", feature = "cpf", feature = "cnpj"))]
+#[test]
+fn brado_derive_repeated_key_1_validate() {
+    use crate::Brado;
+
+    #[derive(Brado)]
+    struct Cadastro {
+        #[brado(document = "cpf", document = "cnpj")]
+        documento: String,
+        #[brado(document = "cpf")]
+        cpf: String,
+        observacao: String,
+    }
+
+    let valido = Cadastro {
+        documento: String::from("05.200.851/0001-00"),
+        cpf: String::from("639.292.470-11"),
+        observacao: String::new(),
+    };
+    let invalido = Cadastro {
+        documento: String::from("05.200.851/0001-00"),
+        cpf: String::from("639.292.470-10"),
+        observacao: String::new(),
+    };
+
+    assert!(valido.validate());
+    assert!(!invalido.validate());
+}

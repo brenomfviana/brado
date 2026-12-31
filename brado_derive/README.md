@@ -32,7 +32,21 @@ brado_derive = "1.0.0"
 
 `#[brado(document = "<nome>")]` marca um campo para validação. Os nomes aceitos são `"cpf"`, `"cnpj"`, `"cnh"`, `"cns"`, `"nis"`, `"eleitoral"`, `"renavam"` e `"certidao"`, exigindo a feature homônima habilitada em `brado`. Campos sem o atributo são ignorados.
 
-A macro suporta apenas structs com campos nomeados. Um nome de documento não suportado gera um erro de compilação apontando para o literal do atributo.
+Para aceitar mais de um documento no mesmo campo (por exemplo, CPF **ou** CNPJ), o campo é válido quando corresponde a qualquer um dos documentos listados. É possível declarar múltiplos documentos de três formas equivalentes:
+
+```rust
+#[brado(documents = ["cpf", "cnpj"])]
+documento: String,
+
+#[brado(document = "cpf", document = "cnpj")]
+documento: String,
+
+#[brado(document = "cpf")]
+#[brado(document = "cnpj")]
+documento: String,
+```
+
+A macro suporta apenas structs com campos nomeados. Um nome de documento não suportado ou uma lista vazia gera um erro de compilação apontando para o atributo.
 
 ## Exemplos
 
@@ -62,6 +76,25 @@ let invalido = Cadastro {
     cnpj: String::from("05.200.851/0001-00"),
     observacao: String::new(),
 };
+assert!(!invalido.validate());
+```
+
+### Validar um campo que aceita múltiplos documentos
+
+```rust
+use brado::Brado;
+
+#[derive(Brado)]
+struct Cadastro {
+    #[brado(documents = ["cpf", "cnpj"])]
+    documento: String,
+}
+
+let cpf = Cadastro { documento: String::from("639.292.470-11") };
+let cnpj = Cadastro { documento: String::from("05.200.851/0001-00") };
+let invalido = Cadastro { documento: String::from("639.292.470-10") };
+assert!(cpf.validate());
+assert!(cnpj.validate());
 assert!(!invalido.validate());
 ```
 

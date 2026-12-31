@@ -63,6 +63,31 @@
 //! assert!(cadastro.validate());
 //! # }
 //! ```
+//!
+//! Validação de um campo que aceita mais de um documento (CPF ou CNPJ; requer
+//! as features `derive`, `cpf` e `cnpj`):
+//!
+//! ```
+//! # #[cfg(all(feature = "derive", feature = "cpf", feature = "cnpj"))]
+//! # {
+//! use brado::Brado;
+//!
+//! #[derive(Brado)]
+//! struct Cadastro {
+//!     #[brado(documents = ["cpf", "cnpj"])]
+//!     documento: String,
+//! }
+//!
+//! let cpf = Cadastro { documento: String::from("639.292.470-11") };
+//! let cnpj = Cadastro { documento: String::from("05.200.851/0001-00") };
+//! assert!(cpf.validate());
+//! assert!(cnpj.validate());
+//! # }
+//! ```
+
+// Permite que o código gerado por `#[derive(Brado)]` (que referencia
+// `brado::<doc>::validate`) também compile nos testes internos desta crate.
+extern crate self as brado;
 
 #[cfg(feature = "derive")]
 pub use brado_derive::*;

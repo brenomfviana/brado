@@ -108,6 +108,24 @@ let cadastro = Cadastro {
 assert!(cadastro.validate());
 ```
 
+### Validar um campo que aceita mais de um documento
+
+Um mesmo campo pode ser validado como qualquer um dos documentos listados (`documents = ["cpf", "cnpj"]`, ou `document` repetido):
+
+```rust
+use brado::Brado;
+
+#[derive(Brado)]
+struct Cadastro {
+    #[brado(documents = ["cpf", "cnpj"])]
+    documento: String,
+}
+
+assert!(Cadastro { documento: String::from("639.292.470-11") }.validate());
+assert!(Cadastro { documento: String::from("05.200.851/0001-00") }.validate());
+assert!(!Cadastro { documento: String::from("639.292.470-10") }.validate());
+```
+
 ## Documentação
 
 A documentação completa da API está em [docs.rs/brado](https://docs.rs/brado). Para detalhes de cada documento, consulte o `README.md` da crate correspondente no workspace.
