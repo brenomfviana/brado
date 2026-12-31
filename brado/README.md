@@ -112,6 +112,12 @@ assert!(cadastro.validate());
 
 A documentação completa da API está em [docs.rs/brado](https://docs.rs/brado). Para detalhes de cada documento, consulte o `README.md` da crate correspondente no workspace.
 
+## Desenvolvimento com IA
+
+A versão 2 da biblioteca `brado`, que a torna uma fachada, e as demais crates do
+workspace foram desenvolvidas com apoio do OpenCode com o modelo BigPickle.
+O código, os testes e a documentação foram revisados pelos mantenedores do projeto.
+
 ## Licença
 
 MIT

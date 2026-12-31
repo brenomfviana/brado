@@ -95,6 +95,12 @@ assert!(!is_repeated(&[1, 2, 1]));
 
 A documentação completa está em [docs.rs/brado_core](https://docs.rs/brado_core).
 
+## Desenvolvimento com IA
+
+A versão 2 da biblioteca `brado`, que a torna uma fachada, e as demais crates do
+workspace foram desenvolvidas com apoio do OpenCode com o modelo BigPickle.
+O código, os testes e a documentação foram revisados pelos mantenedores do projeto.
+
 ## Licença
 
 MIT

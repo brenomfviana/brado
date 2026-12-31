@@ -93,6 +93,12 @@ struct Documentos {
 
 A documentação completa está em [docs.rs/brado_derive](https://docs.rs/brado_derive) e exemplos executáveis em `examples/` no workspace.
 
+## Desenvolvimento com IA
+
+A versão 2 da biblioteca `brado`, que a torna uma fachada, e as demais crates do
+workspace foram desenvolvidas com apoio do OpenCode com o modelo BigPickle.
+O código, os testes e a documentação foram revisados pelos mantenedores do projeto.
+
 ## Licença
 
 MIT

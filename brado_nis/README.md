@@ -97,6 +97,12 @@ assert!(Nis::validate("408.65658.04-7"));
 
 A documentação completa está em [docs.rs/brado_nis](https://docs.rs/brado_nis).
 
+## Desenvolvimento com IA
+
+A versão 2 da biblioteca `brado`, que a torna uma fachada, e as demais crates do
+workspace foram desenvolvidas com apoio do OpenCode com o modelo BigPickle.
+O código, os testes e a documentação foram revisados pelos mantenedores do projeto.
+
 ## Licença
 
 MIT

@@ -100,6 +100,12 @@ assert!(Certidao::validate("21924201552023106304243115818536"));
 
 A documentação completa está em [docs.rs/brado_certidao](https://docs.rs/brado_certidao).
 
+## Desenvolvimento com IA
+
+A versão 2 da biblioteca `brado`, que a torna uma fachada, e as demais crates do
+workspace foram desenvolvidas com apoio do OpenCode com o modelo BigPickle.
+O código, os testes e a documentação foram revisados pelos mantenedores do projeto.
+
 ## Licença
 
 MIT
