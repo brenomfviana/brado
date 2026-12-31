@@ -10,17 +10,33 @@
 //! campos são documentos brasileiros.
 
 use proc_macro::TokenStream;
+use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
-use syn::{Data, DeriveInput, LitStr, parse_macro_input};
+use syn::{
+    Attribute, Data, DeriveInput, Expr, ExprArray, ExprLit, Lit, LitStr,
+    parse_macro_input,
+};
 
 /// Deriva validação para structs com campos anotados como documentos Brado.
 ///
 /// Gera um método `pub fn validate(&self) -> bool` que valida cada campo
-/// marcado com `#[brado(document = "...")]` usando a função de validação do
-/// documento correspondente da fachada `brado`. O nome do documento deve ser
-/// um dos aceitos pela fachada: `"cpf"`, `"cnpj"`, `"cnh"`, `"cns"`, `"nis"`,
-/// `"eleitoral"`, `"renavam"` ou `"certidao"`, com a feature correspondente
-/// habilitada em `brado`.
+/// marcado com `#[brado(document = "...")]` ou
+/// `#[brado(documents = ["...", ...])]` usando as funções de validação dos
+/// módulos correspondentes da fachada `brado`. Os nomes de documentos aceitos
+/// são `"cpf"`, `"cnpj"`, `"cnh"`, `"cns"`, `"nis"`, `"eleitoral"`, `"renavam"`
+/// e `"certidao"`, com a feature correspondente habilitada em `brado`.
+///
+/// Um campo pode aceitar mais de um documento: nesse caso, o campo é válido
+/// quando corresponde a **qualquer um** dos documentos listados (ou lógico).
+/// É possível listar vários documentos de três formas equivalentes:
+///
+/// - `#[brado(documents = ["cpf", "cnpj"])]`;
+/// - `#[brado(document = "cpf", document = "cnpj")]`;
+/// - atributos separados `#[brado(document = "cpf")]` e
+///   `#[brado(document = "cnpj")]`.
+///
+/// Todos os campos anotados devem ser válidos (e lógico entre campos). Campos
+/// sem atributo `brado` são ignorados.
 ///
 /// ## Argumentos
 ///
@@ -37,6 +53,14 @@ use syn::{Data, DeriveInput, LitStr, parse_macro_input};
 #[proc_macro_derive(Brado, attributes(brado))]
 pub fn derive_brado(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
+    match expand_brado(&input) {
+        Ok(expanded) => expanded.into(),
+        Err(err) => err.to_compile_error().into(),
+    }
+}
+
+/// Expande o derive `Brado` para a definição `input`.
+fn expand_brado(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let name = &input.ident;
     let (impl_generics, ty_generics, where_clause) =
         input.generics.split_for_impl();
@@ -45,21 +69,17 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
         Data::Struct(data) => match &data.fields {
             syn::Fields::Named(fields_named) => &fields_named.named,
             _ => {
-                return syn::Error::new_spanned(
-                    &input,
+                return Err(syn::Error::new_spanned(
+                    input,
                     "brado_derive apenas suporta structs com campos nomeados",
-                )
-                .to_compile_error()
-                .into();
+                ));
             }
         },
         _ => {
-            return syn::Error::new_spanned(
-                &input,
+            return Err(syn::Error::new_spanned(
+                input,
                 "brado_derive apenas suporta structs",
-            )
-            .to_compile_error()
-            .into();
+            ));
         }
     };
 
@@ -67,64 +87,108 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
 
     for field in fields {
         let field_name = field.ident.as_ref().unwrap();
+        let documents = parse_field_documents(&field.attrs)?;
 
-        let mut doc_type: Option<(String, LitStr)> = None;
-        for attr in &field.attrs {
-            if !attr.path().is_ident("brado") {
-                continue;
-            }
-
-            let result = attr.parse_nested_meta(|meta| {
-                if meta.path.is_ident("document") {
-                    let value = meta.value()?;
-                    let s: LitStr = value.parse()?;
-                    doc_type = Some((s.value(), s));
-                }
-                Ok(())
-            });
-
-            if let Err(err) = result {
-                return err.to_compile_error().into();
-            }
+        if documents.is_empty() {
+            continue;
         }
 
-        if let Some((doc_type, lit)) = doc_type {
-            let validate_fn = match doc_type.as_str() {
-                "cpf" => quote! { brado::cpf::validate },
-                "cnpj" => quote! { brado::cnpj::validate },
-                "cnh" => quote! { brado::cnh::validate },
-                "cns" => quote! { brado::cns::validate },
-                "nis" => quote! { brado::nis::validate },
-                "eleitoral" => quote! { brado::eleitoral::validate },
-                "renavam" => quote! { brado::renavam::validate },
-                "certidao" => quote! { brado::certidao::validate },
-                other => {
-                    return syn::Error::new_spanned(
-                        lit,
-                        format!("documento não suportado: {}", other),
-                    )
-                    .to_compile_error()
-                    .into();
-                }
-            };
+        let validators = documents
+            .iter()
+            .map(|(doc, lit)| document_validator(doc, lit))
+            .collect::<syn::Result<Vec<_>>>()?;
 
-            validations.push(quote! {
-                if !#validate_fn(&self.#field_name) {
-                    return false;
-                }
-            });
-        }
+        validations.push(quote! {
+            if !(#(#validators(&self.#field_name))||*) {
+                return false;
+            }
+        });
     }
 
-    let expanded = quote! {
+    Ok(quote! {
         impl #impl_generics #name #ty_generics #where_clause {
-            /// Valida todos os campos marcados com `#[brado(document = "...")]`.
+            /// Valida todos os campos marcados com `#[brado(document = "...")]`
+            /// ou `#[brado(documents = ["...", ...])]`.
             pub fn validate(&self) -> bool {
                 #(#validations)*
                 true
             }
         }
-    };
-
-    TokenStream::from(expanded)
+    })
 }
+
+/// Coleta os nomes de documentos declarados nos atributos `#[brado(...)]` de
+/// um campo, preservando o literal de cada nome para mensagens de erro.
+fn parse_field_documents(
+    attrs: &[Attribute]
+) -> syn::Result<Vec<(String, LitStr)>> {
+    let mut documents: Vec<(String, LitStr)> = Vec::new();
+
+    for attr in attrs {
+        if !attr.path().is_ident("brado") {
+            continue;
+        }
+
+        attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("document") {
+                let s: LitStr = meta.value()?.parse()?;
+                documents.push((s.value(), s));
+                Ok(())
+            } else if meta.path.is_ident("documents") {
+                let array: ExprArray = meta.value()?.parse()?;
+                if array.elems.is_empty() {
+                    return Err(syn::Error::new_spanned(
+                        array,
+                        "a lista de documentos não pode estar vazia",
+                    ));
+                }
+                for element in array.elems {
+                    match element {
+                        Expr::Lit(ExprLit {
+                            lit: Lit::Str(s), ..
+                        }) => documents.push((s.value(), s)),
+                        other => {
+                            return Err(syn::Error::new_spanned(
+                                other,
+                                "esperado uma lista de literais de string com nomes de documentos",
+                            ));
+                        }
+                    }
+                }
+                Ok(())
+            } else {
+                Err(meta.error(
+                    "atributo `brado` desconhecido; use `document = \"...\"` ou `documents = [\"...\", ...]`",
+                ))
+            }
+        })?;
+    }
+
+    Ok(documents)
+}
+
+/// Retorna o caminho da função `validate` do módulo `brado::<doc>`.
+fn document_validator(
+    doc: &str,
+    lit: &LitStr,
+) -> syn::Result<TokenStream2> {
+    Ok(match doc {
+        "cpf" => quote! { brado::cpf::validate },
+        "cnpj" => quote! { brado::cnpj::validate },
+        "cnh" => quote! { brado::cnh::validate },
+        "cns" => quote! { brado::cns::validate },
+        "nis" => quote! { brado::nis::validate },
+        "eleitoral" => quote! { brado::eleitoral::validate },
+        "renavam" => quote! { brado::renavam::validate },
+        "certidao" => quote! { brado::certidao::validate },
+        other => {
+            return Err(syn::Error::new_spanned(
+                lit,
+                format!("documento não suportado: {}", other),
+            ));
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests;
