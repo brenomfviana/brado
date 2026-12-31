@@ -1,13 +1,13 @@
 [package]
 name = "brado_certidao"
 description = "brado_certidao is the Certidão (Nascimento, Casamento e Óbito) module of the brado brazilian docs validator"
-readme = "../README.md"
+readme = "README.md"
 keywords = ["brazilian", "docs", "validator", "certidao"]
-version.workspace = true
+version = "1.0.0"
 edition.workspace = true
 license.workspace = true
 homepage.workspace = true
-documentation.workspace = true
+documentation = "https://docs.rs/brado_certidao"
 repository.workspace = true
 authors.workspace = true
 

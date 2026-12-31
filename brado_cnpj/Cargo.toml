@@ -1,13 +1,13 @@
 [package]
 name = "brado_cnpj"
 description = "brado_cnpj is the CNPJ (Cadastro Nacional de Pessoa Jurídica) module of the brado brazilian docs validator"
-readme = "../README.md"
+readme = "README.md"
 keywords = ["brazilian", "docs", "validator", "cnpj"]
-version.workspace = true
+version = "1.0.0"
 edition.workspace = true
 license.workspace = true
 homepage.workspace = true
-documentation.workspace = true
+documentation = "https://docs.rs/brado_cnpj"
 repository.workspace = true
 authors.workspace = true
 

@@ -17,6 +17,13 @@ Brado fornece funções para identificação, validação e geração de documen
 > :warning: Esta biblioteca tem suporte ao CNPJ alfanumérico.
 > :warning: A documentação desta biblioteca pode ser acessada [aqui](https://docs.rs/brado/).
 
+## Desenvolvimento com IA
+
+A versão 2 da biblioteca `brado`, que a torna uma fachada, e as demais crates do
+workspace foram desenvolvidas com apoio do OpenCode com o modelo BigPickle.
+O código, os testes e a documentação foram revisados pelos mantenedores do projeto.
+
+
 ## Guia Rápido
 
 Para adicionar o pacote ao projeto, basta rodar o seguinte comando:
@@ -28,7 +35,7 @@ cargo add brado
 Ou adicionar a linha a seguir no arquivo `Cargo.toml`:
 
 ```toml
-brado = "1.1.0"
+brado = "2.0.0"
 ```
 
 
