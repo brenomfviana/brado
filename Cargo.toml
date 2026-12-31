@@ -12,6 +12,7 @@ members = [
     "brado_renavam",
     "brado_certidao",
     "examples/derive_struct",
+    "examples/derive_multiple_documents",
     "examples/derive_all_documents",
     "examples/example_brado",
     "examples/example_brado_core",
