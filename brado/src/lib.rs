@@ -11,6 +11,7 @@
 //! `certidao`. Todos os módulos expõem a mesma API:
 //! `validate`, `is_bare`, `is_masked`, `mask`, `generate` e `generate_masked`.
 //! O módulo [`docs`] reúne atalhos de identificação por tipo de documento.
+//! O trait [`Document`] e os auxiliares de [`common`] também são re-exportados.
 //!
 //! Por padrão, todos os documentos estão habilitados. É possível reduzir o
 //! tamanho da dependência desativando os recursos padrão e ativando apenas os
@@ -90,7 +91,7 @@ pub use brado_nis as nis;
 #[cfg(feature = "renavam")]
 pub use brado_renavam as renavam;
 
-pub use brado_core::common;
+pub use brado_core::{Document, common};
 
 pub mod docs;
 
