@@ -16,7 +16,6 @@ members = [
     "examples/derive_all_documents",
     "examples/example_brado",
     "examples/example_brado_core",
-    "examples/example_brado_derive",
     "examples/example_brado_cpf",
     "examples/example_brado_cnpj",
     "examples/example_brado_cnh",
