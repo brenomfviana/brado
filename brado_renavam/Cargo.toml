@@ -7,7 +7,7 @@ version = "1.0.0"
 edition.workspace = true
 license.workspace = true
 homepage.workspace = true
-documentation.workspace = true
+documentation = "https://docs.rs/brado_renavam"
 repository.workspace = true
 authors.workspace = true
 
