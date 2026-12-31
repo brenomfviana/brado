@@ -7,9 +7,15 @@ use brado_core::Document;
 
 use crate::Cnh;
 
-/// Realiza validação de CNH, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for uma CNH válida, caso contrário,
-/// retorna `false`.
+/// Realiza a validação de uma CNH.
+///
+/// ## Argumentos
+///
+/// * `doc` - CNH a validar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for uma CNH válida; caso contrário, `false`.
 ///
 /// ## Exemplos
 ///
@@ -34,12 +40,20 @@ pub fn validate(doc: &str) -> bool {
     Cnh::validate(doc)
 }
 
-/// Verifica se o argumento `doc` pode ser uma CNH sem símbolos.
-/// Se for, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se um valor pode ser uma CNH sem símbolos.
+///
+/// ## Argumentos
+///
+/// * `doc` - String a verificar.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` corresponder ao formato sem máscara (bare) de CNH;
+/// caso contrário, `false`.
 ///
 /// ## Exemplos
 ///
-/// CNHs válidas:
+/// No formato sem máscara:
 /// ```
 /// let result = brado_cnh::is_bare("84718735264"); // true
 /// assert!(result);
@@ -48,7 +62,7 @@ pub fn validate(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// CNHs inválidas:
+/// Fora do formato sem máscara:
 /// ```
 /// let result = brado_cnh::is_bare("84718735265"); // true
 /// assert!(result);
@@ -57,12 +71,20 @@ pub fn is_bare(doc: &str) -> bool {
     Cnh::is_bare(doc)
 }
 
-/// Verifica se o argumento `doc` pode ser uma CNH com símbolos.
-/// Se for, retorna `true`, caso contrário, retorna `false`.
+/// Verifica se um valor pode ser uma CNH com símbolos (mascarada).
+///
+/// ## Argumentos
+///
+/// * `doc` - String a verificar.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` corresponder ao formato mascarado de CNH; caso
+/// contrário, `false`.
 ///
 /// ## Exemplos
 ///
-/// CNHs válidas:
+/// No formato mascarado:
 /// ```
 /// let result = brado_cnh::is_masked("847 187 352 64"); // true
 /// assert!(result);
@@ -71,7 +93,7 @@ pub fn is_bare(doc: &str) -> bool {
 /// assert!(!result);
 /// ```
 ///
-/// CNHs inválidas:
+/// Fora do formato mascarado:
 /// ```
 /// let result = brado_cnh::is_masked("847 187 352 65"); // true
 /// assert!(result);
@@ -80,9 +102,20 @@ pub fn is_masked(doc: &str) -> bool {
     Cnh::is_masked(doc)
 }
 
-/// Aplica máscara de CNH no argumento `doc` e retorna resultado.
-/// O argumento deve ser uma string sem símbolos, caso contrário, deve lançar
-/// erro.
+/// Aplica a máscara de CNH a um documento sem símbolos.
+///
+/// ## Argumentos
+///
+/// * `doc` - CNH sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `Ok(String)` com a CNH mascarada.
+///
+/// ## Erros
+///
+/// Retorna `Err(&'static str)` se `doc` não estiver no formato sem máscara
+/// esperado.
 ///
 /// ## Exemplos
 ///
@@ -97,7 +130,7 @@ pub fn is_masked(doc: &str) -> bool {
 ///
 /// Documento de 11 dígitos com máscara:
 /// ```should_panic
-/// let result = match brado_cnh::mask("847 187 352 64") { // It panics!
+/// let result = match brado_cnh::mask("847 187 352 64") { // Entra em pânico ao converter o `Err`
 ///     Ok(doc) => doc,
 ///     Err(e) => panic!("{}", e),
 /// };
@@ -106,9 +139,14 @@ pub fn mask(doc: &str) -> Result<String, &'static str> {
     Cnh::mask(doc)
 }
 
-/// Gera e retorna uma CNH aleatório sem máscara.
+/// Gera uma CNH aleatória sem máscara.
 ///
-/// ## Exemplo
+/// ## Retorno
+///
+/// Retorna uma `String` com uma CNH válida gerada, sem símbolos.
+///
+/// ## Exemplos
+///
 /// ```
 /// let result = brado_cnh::generate(); // "84718735264"
 /// assert!(brado_cnh::is_bare(&result)); // true
@@ -117,9 +155,14 @@ pub fn generate() -> String {
     Cnh::generate()
 }
 
-/// Gera e retorna uma CNH aleatório com máscara.
+/// Gera uma CNH aleatória com máscara.
 ///
-/// ## Exemplo
+/// ## Retorno
+///
+/// Retorna uma `String` com uma CNH válida gerada, no formato mascarado.
+///
+/// ## Exemplos
+///
 /// ```
 /// let result = brado_cnh::generate_masked(); // "847 187 352 64"
 /// assert!(brado_cnh::is_masked(&result)); // true

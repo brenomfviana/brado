@@ -1,4 +1,4 @@
-//! Testes de integração do módulo Eleitoral.
+//! Testes unitários do documento Título Eleitoral.
 //!
 //! Todos os testes exercitam as funções do trait [`Document`]
 //! implementadas por [`Eleitoral`]. As funções livres do módulo `api` são
@@ -10,7 +10,12 @@ use crate::Eleitoral;
 
 #[test]
 fn eleitoral_validate_1_valid_eleitorais() {
-    let valid_eleitorais = ["773537801651", "7735 3780 1651"];
+    let valid_eleitorais = [
+        "773537801651",
+        "7735 3780 1651",
+        "773537802852",
+        "773537800159",
+    ];
     for valid_eleitoral in valid_eleitorais {
         assert!(Eleitoral::validate(valid_eleitoral));
     }
@@ -31,6 +36,10 @@ fn eleitoral_validate_2_invalid_eleitorais() {
         "7735 3780:1651",
         "AAAAAAAAAAAA",
         "AAAA AAAA AAAA",
+        "773537800051",
+        "773537802950",
+        "000000000000",
+        "",
     ];
     for invalid_eleitoral in invalid_eleitorais {
         assert!(!Eleitoral::validate(invalid_eleitoral));
@@ -40,8 +49,8 @@ fn eleitoral_validate_2_invalid_eleitorais() {
 #[test]
 fn eleitoral_is_bare_1_valid_bare() {
     let documents = [
-        "773537801651", // Valid Título Eleitoral
-        "773537801650", // Invalid Título Eleitoral
+        "773537801651", // Valid
+        "773537801650",
     ];
     for document in documents {
         assert!(Eleitoral::is_bare(document));
@@ -51,12 +60,12 @@ fn eleitoral_is_bare_1_valid_bare() {
 #[test]
 fn eleitoral_is_bare_2_invalid_bare() {
     let documents = [
-        "7735 3780 1651", // Valid Título Eleitoral
-        "7735 3780 1650", // Invalid Título Eleitoral
-        "773 5378 01651", // Invalid Título Eleitoral
-        "77353 7801 651", // Invalid Título Eleitoral
-        "77353780165",    // Invalid Título Eleitoral
-        "7735378016510",  // Invalid Título Eleitoral
+        "7735 3780 1651", // Valid
+        "7735 3780 1650",
+        "773 5378 01651",
+        "77353 7801 651",
+        "77353780165",
+        "7735378016510",
     ];
     for document in documents {
         assert!(!Eleitoral::is_bare(document));
@@ -66,8 +75,8 @@ fn eleitoral_is_bare_2_invalid_bare() {
 #[test]
 fn eleitoral_is_masked_1_valid_masked() {
     let documents = [
-        "7735 3780 1651", // Valid Título Eleitoral
-        "7735 3780 1650", // Invalid Título Eleitoral
+        "7735 3780 1651", // Valid
+        "7735 3780 1650",
     ];
     for document in documents {
         assert!(Eleitoral::is_masked(document));
@@ -77,18 +86,18 @@ fn eleitoral_is_masked_1_valid_masked() {
 #[test]
 fn eleitoral_is_masked_2_invalid_masked() {
     let documents = [
-        "773537801651",    // Valid Título Eleitoral
-        "773537801650",    // Invalid Título Eleitoral
-        "7735 37801651",   // Invalid Título Eleitoral
-        "77353780 1651",   // Invalid Título Eleitoral
-        "77353780165",     // Invalid Título Eleitoral
-        "7735378016510",   // Invalid Título Eleitoral
-        "7735 3780 165",   // Invalid Título Eleitoral
-        "7735 3780 16510", // Invalid Título Eleitoral
-        "773 5378 01651",  // Invalid Título Eleitoral
-        "77353 7801 651",  // Invalid Título Eleitoral
-        "7735:37801651",   // Invalid Título Eleitoral
-        "77353780:1651",   // Invalid Título Eleitoral
+        "773537801651", // Valid
+        "773537801650",
+        "7735 37801651",
+        "77353780 1651",
+        "77353780165",
+        "7735378016510",
+        "7735 3780 165",
+        "7735 3780 16510",
+        "773 5378 01651",
+        "77353 7801 651",
+        "7735:37801651",
+        "77353780:1651",
     ];
     for document in documents {
         assert!(!Eleitoral::is_masked(document));
@@ -112,10 +121,10 @@ fn eleitoral_mask_1_valid_mask() {
 #[test]
 fn eleitoral_mask_2_invalid_mask() {
     let documents = [
-        "7735 3780 1651", // Valid Título Eleitoral
-        "7735 3780 1650", // Invalid Título Eleitoral
-        "77353780165",    // Invalid Título Eleitoral
-        "7735378016510",  // Invalid Título Eleitoral
+        "7735 3780 1651", // Valid
+        "7735 3780 1650",
+        "77353780165",
+        "7735378016510",
     ];
     for document in documents {
         let result = Eleitoral::mask(document);
@@ -132,6 +141,8 @@ fn eleitoral_generate_1() {
         let eleitoral = Eleitoral::generate();
         assert!(Eleitoral::validate(&eleitoral));
         assert!(Eleitoral::is_bare(&eleitoral));
+        let uf: u16 = eleitoral[8..10].parse().expect("UF deve ser numérica");
+        assert!((1..=28).contains(&uf), "UF gerada fora da faixa: {uf}");
     }
 }
 

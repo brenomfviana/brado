@@ -11,13 +11,35 @@
 
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::{parse_macro_input, Data, DeriveInput, LitStr};
+use syn::{Data, DeriveInput, LitStr, parse_macro_input};
 
+/// Deriva validação para structs com campos anotados como documentos Brado.
+///
+/// Gera um método `pub fn validate(&self) -> bool` que valida cada campo
+/// marcado com `#[brado(document = "...")]` usando a função de validação do
+/// documento correspondente da fachada `brado`. O nome do documento deve ser
+/// um dos aceitos pela fachada: `"cpf"`, `"cnpj"`, `"cnh"`, `"cns"`, `"nis"`,
+/// `"eleitoral"`, `"renavam"` ou `"certidao"`, com a feature correspondente
+/// habilitada em `brado`.
+///
+/// ## Argumentos
+///
+/// * `input` - Token stream da definição da struct anotada com
+///   `#[derive(Brado)]`.
+///
+/// ## Retorno
+///
+/// Retorna um `TokenStream` com a implementação gerada ou erros de compilação
+/// quando a entrada/atributos são inválidos ou o documento não é suportado.
+///
+/// Para um exemplo executável de uso, consulte a documentação da fachada
+/// `brado` (`brado::Brado`).
 #[proc_macro_derive(Brado, attributes(brado))]
 pub fn derive_brado(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
-    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    let (impl_generics, ty_generics, where_clause) =
+        input.generics.split_for_impl();
 
     let fields = match &input.data {
         Data::Struct(data) => match &data.fields {
@@ -32,9 +54,12 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
             }
         },
         _ => {
-            return syn::Error::new_spanned(&input, "brado_derive apenas suporta structs")
-                .to_compile_error()
-                .into();
+            return syn::Error::new_spanned(
+                &input,
+                "brado_derive apenas suporta structs",
+            )
+            .to_compile_error()
+            .into();
         }
     };
 
@@ -43,7 +68,7 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
     for field in fields {
         let field_name = field.ident.as_ref().unwrap();
 
-        let mut doc_type: Option<String> = None;
+        let mut doc_type: Option<(String, LitStr)> = None;
         for attr in &field.attrs {
             if !attr.path().is_ident("brado") {
                 continue;
@@ -53,7 +78,7 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
                 if meta.path.is_ident("document") {
                     let value = meta.value()?;
                     let s: LitStr = value.parse()?;
-                    doc_type = Some(s.value());
+                    doc_type = Some((s.value(), s));
                 }
                 Ok(())
             });
@@ -63,7 +88,7 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
             }
         }
 
-        if let Some(doc_type) = doc_type {
+        if let Some((doc_type, lit)) = doc_type {
             let validate_fn = match doc_type.as_str() {
                 "cpf" => quote! { brado::cpf::validate },
                 "cnpj" => quote! { brado::cnpj::validate },
@@ -75,7 +100,7 @@ pub fn derive_brado(input: TokenStream) -> TokenStream {
                 "certidao" => quote! { brado::certidao::validate },
                 other => {
                     return syn::Error::new_spanned(
-                        &input,
+                        lit,
                         format!("documento não suportado: {}", other),
                     )
                     .to_compile_error()

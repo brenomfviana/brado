@@ -1,7 +1,7 @@
 //! Utilitários para validação de documentos brasileiros
 //!
 //! Brado fornece funções para identificação, validação e geração de documentos
-//! brasileiros. O nome desta biblioteca (Brado) é um acronimo de BRAzilian
+//! brasileiros. O nome desta biblioteca (Brado) é um acrônimo de BRAzilian
 //! DOcs validator (validador de DOcumentos BRAsileiros).
 //!
 //! # Guia Rápido
@@ -21,7 +21,7 @@
 //!
 //! # Atalhos de identificação
 //!
-//! O módulo [`docs`] fornece funções de identificação [`is_cpf`], [`is_cnpj`],
+//! Este módulo fornece funções de identificação [`is_cpf`], [`is_cnpj`],
 //! [`is_cnh`], [`is_cns`], [`is_nis`], [`is_eleitoral`], [`is_renavam`] e
 //! [`is_certidao`] para verificar rapidamente se um documento é válido.
 
@@ -42,8 +42,15 @@ use crate::nis;
 #[cfg(feature = "renavam")]
 use crate::renavam;
 
-/// Verifica se um documento `doc` é um CPF, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CPF válido, caso contrário,
+/// Verifica se um documento `doc` é um CPF, mascarado ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for um CPF válido, caso contrário,
 /// retorna `false`.
 ///
 /// ## Exemplos
@@ -74,8 +81,15 @@ pub fn is_cpf(doc: &str) -> bool {
     cpf::validate(doc)
 }
 
-/// Verifica se um documento `doc` é um CNPJ, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CNPJ válido, caso contrário,
+/// Verifica se um documento `doc` é um CNPJ, mascarado ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for um CNPJ válido, caso contrário,
 /// retorna `false`.
 ///
 /// ## Exemplos
@@ -106,8 +120,15 @@ pub fn is_cnpj(doc: &str) -> bool {
     cnpj::validate(doc)
 }
 
-/// Verifica se um documento `doc` é uma CNH, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for uma CNH válida, caso contrário,
+/// Verifica se um documento `doc` é uma CNH, mascarada ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for uma CNH válida, caso contrário,
 /// retorna `false`.
 ///
 /// ## Exemplos
@@ -138,8 +159,15 @@ pub fn is_cnh(doc: &str) -> bool {
     cnh::validate(doc)
 }
 
-/// Verifica se um documento `doc` é um CNS, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um CNS válido, caso contrário,
+/// Verifica se um documento `doc` é um CNS, mascarado ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for um CNS válido, caso contrário,
 /// retorna `false`.
 ///
 /// ## Exemplos
@@ -170,9 +198,16 @@ pub fn is_cns(doc: &str) -> bool {
     cns::validate(doc)
 }
 
-/// Verifica se um documento `doc` é um NIS/NIT/PIS/PASEP, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um NIS/NIT/PIS/PASEP válido, caso
-/// contrário, retorna `false`.
+/// Verifica se um documento `doc` é um NIS/NIT/PIS/PASEP, mascarado ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for um NIS/NIT/PIS/PASEP válido, caso contrário,
+/// retorna `false`.
 ///
 /// ## Exemplos
 ///
@@ -202,9 +237,16 @@ pub fn is_nis(doc: &str) -> bool {
     nis::validate(doc)
 }
 
-/// Verifica se um documento `doc` é um Título Eleitoral, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um Título Eleitoral válido, caso
-/// contrário, retorna `false`.
+/// Verifica se um documento `doc` é um Título Eleitoral, mascarado ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for um Título Eleitoral válido, caso contrário,
+/// retorna `false`.
 ///
 /// ## Exemplos
 ///
@@ -234,8 +276,15 @@ pub fn is_eleitoral(doc: &str) -> bool {
     eleitoral::validate(doc)
 }
 
-/// Verifica se um documento `doc` é um RENAVAM, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for um RENAVAM válido, caso contrário,
+/// Verifica se um documento `doc` é um RENAVAM, mascarado ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for um RENAVAM válido, caso contrário,
 /// retorna `false`.
 ///
 /// ## Exemplos
@@ -266,13 +315,20 @@ pub fn is_renavam(doc: &str) -> bool {
     renavam::validate(doc)
 }
 
-/// Verifica se um documento `doc` é uma Certidão, máscarado ou não.
-/// Retorna `true` se o argumento `doc` for uma Certidão válido, caso contrário,
+/// Verifica se um documento `doc` é uma Certidão, mascarada ou não.
+///
+/// ## Argumentos
+///
+/// * `doc` - Documento a verificar, com ou sem máscara.
+///
+/// ## Retorno
+///
+/// Retorna `true` se `doc` for uma Certidão válida, caso contrário,
 /// retorna `false`.
 ///
 /// ## Exemplos
 ///
-/// Certidões válidos:
+/// Certidões válidas:
 /// ```
 /// use brado::docs;
 ///
@@ -283,7 +339,7 @@ pub fn is_renavam(doc: &str) -> bool {
 /// assert!(result);
 /// ```
 ///
-/// Certidões inválidos:
+/// Certidões inválidas:
 /// ```
 /// use brado::docs;
 ///

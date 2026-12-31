@@ -1,4 +1,4 @@
-//! Testes de integração do módulo CPF.
+//! Testes unitários do documento CPF.
 //!
 //! Todos os testes exercitam as funções do trait [`Document`]
 //! implementadas por [`Cpf`]. As funções livres do módulo `api` são
@@ -49,8 +49,8 @@ fn cpf_validate_3_invalid_cpfs_repeated_numbers() {
 #[test]
 fn cpf_is_bare_1_valid_bare() {
     let documents = [
-        "63929247011", // Valid CPF
-        "63929247010", // Invalid CPF
+        "63929247011", // Valid
+        "63929247010",
     ];
     for document in documents {
         assert!(Cpf::is_bare(document));
@@ -60,13 +60,13 @@ fn cpf_is_bare_1_valid_bare() {
 #[test]
 fn cpf_is_bare_2_invalid_bare() {
     let documents = [
-        "639.292.470-11", // Valid CPF
-        "639.292.470-10", // Invalid CPF
-        "639.29247011",   // Invalid CPF
-        "639292.47011",   // Invalid CPF
-        "639292470-11",   // Invalid CPF
-        "6392924701",     // Invalid CPF
-        "639292470110",   // Invalid CPF
+        "639.292.470-11", // Valid
+        "639.292.470-10",
+        "639.29247011",
+        "639292.47011",
+        "639292470-11",
+        "6392924701",
+        "639292470110",
     ];
     for document in documents {
         assert!(!Cpf::is_bare(document));
@@ -76,8 +76,8 @@ fn cpf_is_bare_2_invalid_bare() {
 #[test]
 fn cpf_is_masked_1_valid_masked() {
     let documents = [
-        "639.292.470-11", // Valid CPF
-        "639.292.470-10", // Invalid CPF
+        "639.292.470-11", // Valid
+        "639.292.470-10",
     ];
     for document in documents {
         assert!(Cpf::is_masked(document));
@@ -87,20 +87,20 @@ fn cpf_is_masked_1_valid_masked() {
 #[test]
 fn cpf_is_masked_2_invalid_masked() {
     let documents = [
-        "63929247011",     // Valid CPF
-        "63929247010",     // Invalid CPF
-        "639.29247011",    // Invalid CPF
-        "639292.47011",    // Invalid CPF
-        "639292470-11",    // Invalid CPF
-        "6392924701",      // Invalid CPF
-        "639292470110",    // Invalid CPF
-        "639.292.470-1",   // Invalid CPF
-        "639.292.470-110", // Invalid CPF
-        "63.929.247-011",  // Invalid CPF
-        "6392.924.701-1",  // Invalid CPF
-        "639:292.470-11",  // Invalid CPF
-        "639.292:470-11",  // Invalid CPF
-        "639.292.470:11",  // Invalid CPF
+        "63929247011", // Valid
+        "63929247010",
+        "639.29247011",
+        "639292.47011",
+        "639292470-11",
+        "6392924701",
+        "639292470110",
+        "639.292.470-1",
+        "639.292.470-110",
+        "63.929.247-011",
+        "6392.924.701-1",
+        "639:292.470-11",
+        "639.292:470-11",
+        "639.292.470:11",
     ];
     for document in documents {
         assert!(!Cpf::is_masked(document));
@@ -118,10 +118,10 @@ fn cpf_mask_1_valid_mask() {
 #[test]
 fn cpf_mask_2_invalid_mask() {
     let documents = [
-        "639.292.470-11", // Valid CPF
-        "639.292.470-10", // Invalid CPF
-        "6392924701",     // Invalid CPF
-        "639292470110",   // Invalid CPF
+        "639.292.470-11", // Valid
+        "639.292.470-10",
+        "6392924701",
+        "639292470110",
     ];
     for document in documents {
         let result = Cpf::mask(document);

@@ -100,40 +100,36 @@ cpf::validate("639.292.470-11");
 
 ## Estado Atual & Plano de Migração
 
-**Estado atual:** Fases 1 e 2 em andamento — o repositório é um **workspace
-Cargo** (raiz + `brado_core` + fachada `brado` + `brado_cpf` + `brado_cnpj`);
-`common.rs` vive em `brado_core::common` e o trait `Document` em
-`brado_core`. O CPF e o CNPJ já foram extraídos para as crates `brado_cpf` e
-`brado_cnpj` (testes em `brado_<doc>/src/tests.rs` e re-export na fachada
-guiado pela feature `cpf`/`cnpj`); os demais documentos ainda são módulos
-autocontidos da fachada (`brado/src/<doc>.rs` + `docs.rs`). A
-arquitetura completa é o **alvo**; novos documentos devem seguir o padrão
-da `brado_cpf` (uma crate por documento, guiada por feature).
+**Estado atual:** Migração concluída para o workspace Cargo completo — raiz +
+`brado_core` (trait `Document` e `common`) + `brado_derive` + fachada `brado` +
+uma crate por documento (`brado_cpf`, `brado_cnpj`, `brado_cnh`, `brado_cns`,
+`brado_nis`, `brado_eleitoral`, `brado_renavam`, `brado_certidao`) + exemplos
+em `examples/`. Cada documento tem seus testes em `brado_<doc>/src/tests.rs` e
+é re-exportado na fachada por uma feature homônima em `default`. Novos
+documentos devem seguir o padrão da `brado_cpf` (uma crate por documento,
+guiada por feature).
 
 Fases da migração (concluídas em ordem, cada uma mantendo build, testes,
 clippy e a API `brado::<doc>::<fn>` verde):
 
 1. **Workspace + `brado_core` (concluída).** Criado o `Cargo.toml` de
-   workspace na raiz (`members = ["brado", "brado_core"]`,
-   `[workspace.package]`, `[workspace.dependencies]`); `common.rs` movido
-   para `brado_core::common` e o trait `Document` criado em `brado_core`; a
-   crate `brado` depende de `brado_core` e re-exporta `common` (`pub use
-   brado_core::common;`) para manter a API pública.
-2. **Extrair documentos (um PR por documento, comece pelo `cpf`).** Mover
-   `brado/src/<doc>.rs` para a crate `brado_<doc>`; implementar
-   `Document`; substituir na fachada o módulo por feature + re-export;
-   converter `brado/tests/<doc>.rs` em `brado_<doc>/src/tests.rs`, um
-   módulo `#[cfg(test)]` declarado no `lib.rs` da crate. Ordem sugerida:
-   `cpf`, `cnpj`, `nis`, `renavam`, `cnh`, `cns`, `eleitoral`, `certidao`.
-3. **`brado_derive`.** Criar a crate com o `#[derive(Brado)]`, os atributos
-   `#[brado(...)]` e a feature `derive` na fachada, com testes de UI/compilação.
-4. **Fachada final.** `docs.rs` (atalhos `is_*`) e `lib.rs` da fachada
-   reduzidos a re-exports guiados por features; documentação da crate
-   fachada como página principal do docs.rs.
-5. **CI/publicação.** Atualizar workflows para o workspace
-   (`cargo fmt --all`, `cargo clippy --workspace`, `cargo test --workspace`)
-   e publicar na ordem `brado_core` → crates de documento → `brado_derive`
-   → `brado`.
+   workspace na raiz com `[workspace.package]` e `[workspace.dependencies]`;
+   `common.rs` movido para `brado_core::common` e o trait `Document` criado em
+   `brado_core`.
+2. **Extrair documentos (concluída).** Todos os documentos foram movidos para
+   suas crates `brado_<doc>`, implementam `Document` e são re-exportados pela
+   fachada sob features homônimas, com testes unitários em
+   `brado_<doc>/src/tests.rs`.
+3. **`brado_derive` (concluída).** Crate com `#[derive(Brado)]` e os atributos
+   `#[brado(document = "...")]`, ligada pela feature `derive` da fachada.
+4. **Fachada final (concluída).** `docs.rs` (atalhos `is_*`) e `lib.rs` da
+   fachada reduzidos a re-exports guiados por features, com documentação de
+   crate na página principal do docs.rs.
+5. **CI/publicação.** Workflow de testes adaptado ao workspace
+   (`cargo fmt --all`, `cargo build --workspace`, `cargo test --workspace`,
+   `cargo clippy --workspace`); a publicação na ordem `brado_core` → crates de
+   documento → `brado_derive` → `brado` ainda precisa ser automatizada no
+   workflow de deploy.
 
 ## Layout do Repositório (alvo)
 
@@ -166,23 +162,25 @@ clippy e a API `brado::<doc>::<fn>` verde):
 ├── brado_nis/
 ├── brado_eleitoral/
 ├── brado_renavam/
-└── brado_certidao/
+├── brado_certidao/
+└── examples/            # exemplos de uso do derive
 ```
 
 ## Comandos
 
-Após a migração, todos os comandos rodam na **raiz do repositório** (raiz do
-workspace); o `Justfile` permanece como atalho:
+Todos os comandos rodam na **raiz do repositório** (raiz do workspace); o
+`Justfile` permanece como atalho:
 
 | Tarefa | Just | Cargo direto |
 |--------|------|--------------|
 | Formatar | `just fmt` | `cargo fmt --all` |
 | Testar (workspace) | `just test` | `cargo test --workspace` |
-| Testar (uma crate) | `just test brado_cpf` | `cargo test -p brado-cpf` |
+| Testar (uma crate) | `just test mod=brado_cpf` | `cargo test -p brado_cpf` |
 | Lint | `just clippy` | `cargo clippy --workspace` |
 
-Argumentos extras podem ser passados após a crate (ex.:
-`just test brado_cpf -- --nocapture` ou `just test "" -- --nocapture` para o workspace).
+Argumentos extras podem ser passados via `args` (ex.:
+`just test mod=brado_cpf args="-- --nocapture"` ou
+`just test args="-- --nocapture"` para o workspace).
 
 O ambiente de desenvolvimento pode ser carregado com Nix + direnv
 (`use flake` no `.envrc`); ele fornece `cargo`, `rustc`, `rustfmt` e

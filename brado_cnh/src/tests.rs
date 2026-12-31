@@ -1,4 +1,4 @@
-//! Testes de integração do módulo CNH.
+//! Testes unitários do documento CNH.
 //!
 //! Todos os testes exercitam as funções do trait [`Document`]
 //! implementadas por [`Cnh`]. As funções livres do módulo `api` são
@@ -49,8 +49,8 @@ fn cnh_validate_3_invalid_cnhs_repeated_numbers() {
 #[test]
 fn cnh_is_bare_1_valid_bare() {
     let documents = [
-        "84718735264", // Valid CNH
-        "84718735263", // Invalid CNH
+        "84718735264", // Valid
+        "84718735263",
     ];
     for document in documents {
         assert!(Cnh::is_bare(document));
@@ -60,13 +60,13 @@ fn cnh_is_bare_1_valid_bare() {
 #[test]
 fn cnh_is_bare_2_invalid_bare() {
     let documents = [
-        "847 187 352 64", // Valid CNH
-        "847 187 352 63", // Invalid CNH
-        "847 18735264",   // Invalid CNH
-        "847187 35264",   // Invalid CNH
-        "847187352 64",   // Invalid CNH
-        "8471873526",     // Invalid CNH
-        "847187352643",   // Invalid CNH
+        "847 187 352 64", // Valid
+        "847 187 352 63",
+        "847 18735264",
+        "847187 35264",
+        "847187352 64",
+        "8471873526",
+        "847187352643",
     ];
     for document in documents {
         assert!(!Cnh::is_bare(document));
@@ -76,8 +76,8 @@ fn cnh_is_bare_2_invalid_bare() {
 #[test]
 fn cnh_is_masked_1_valid_masked() {
     let documents = [
-        "847 187 352 64", // Valid CNH
-        "847 187 352 63", // Invalid CNH
+        "847 187 352 64", // Valid
+        "847 187 352 63",
     ];
     for document in documents {
         assert!(Cnh::is_masked(document));
@@ -87,20 +87,20 @@ fn cnh_is_masked_1_valid_masked() {
 #[test]
 fn cnh_is_masked_2_invalid_masked() {
     let documents = [
-        "84718735264",     // Valid CNH
-        "84718735263",     // Invalid CNH
-        "847 18735264",    // Invalid CNH
-        "847187 35264",    // Invalid CNH
-        "847187352 64",    // Invalid CNH
-        "8471873526",      // Invalid CNH
-        "847187352643",    // Invalid CNH
-        "847 187 352 6",   // Invalid CNH
-        "847 187 352 643", // Invalid CNH
-        "84 718 735 264",  // Invalid CNH
-        "8471 873 526 4",  // Invalid CNH
-        "847:187 352 64",  // Invalid CNH
-        "847 187:352 64",  // Invalid CNH
-        "847 187 352:64",  // Invalid CNH
+        "84718735264", // Valid
+        "84718735263",
+        "847 18735264",
+        "847187 35264",
+        "847187352 64",
+        "8471873526",
+        "847187352643",
+        "847 187 352 6",
+        "847 187 352 643",
+        "84 718 735 264",
+        "8471 873 526 4",
+        "847:187 352 64",
+        "847 187:352 64",
+        "847 187 352:64",
     ];
     for document in documents {
         assert!(!Cnh::is_masked(document));
@@ -118,10 +118,10 @@ fn cnh_mask_1_valid_mask() {
 #[test]
 fn cnh_mask_2_invalid_mask() {
     let documents = [
-        "847 187 352 64", // Valid CNH
-        "847 187 352 63", // Invalid CNH
-        "8471873526",     // Invalid CNH
-        "847187352643",   // Invalid CNH
+        "847 187 352 64", // Valid
+        "847 187 352 63",
+        "8471873526",
+        "847187352643",
     ];
     for document in documents {
         let result = Cnh::mask(document);
