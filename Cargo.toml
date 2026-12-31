@@ -17,7 +17,6 @@ members = [
 resolver = "2"
 
 [workspace.package]
-version = "1.1.0"
 edition = "2024"
 license = "MIT"
 homepage = "https://github.com/brenomfviana/brado"
@@ -27,13 +26,13 @@ authors = ["Breno Viana", "Pedro Regis"]
 
 [workspace.dependencies]
 rand = "0.8.5"
-brado_core = { path = "brado_core", version = "1.1.0" }
-brado_derive = { path = "brado_derive", version = "1.1.0" }
-brado_cnh = { path = "brado_cnh", version = "1.1.0" }
-brado_cnpj = { path = "brado_cnpj", version = "1.1.0" }
-brado_cns = { path = "brado_cns", version = "1.1.0" }
-brado_cpf = { path = "brado_cpf", version = "1.1.0" }
-brado_eleitoral = { path = "brado_eleitoral", version = "1.1.0" }
-brado_nis = { path = "brado_nis", version = "1.1.0" }
-brado_renavam = { path = "brado_renavam", version = "1.1.0" }
-brado_certidao = { path = "brado_certidao", version = "1.1.0" }
+brado_core = { path = "brado_core", version = "1.0.0" }
+brado_derive = { path = "brado_derive", version = "1.0.0" }
+brado_cnh = { path = "brado_cnh", version = "1.0.0" }
+brado_cnpj = { path = "brado_cnpj", version = "1.0.0" }
+brado_cns = { path = "brado_cns", version = "1.0.0" }
+brado_cpf = { path = "brado_cpf", version = "1.0.0" }
+brado_eleitoral = { path = "brado_eleitoral", version = "1.0.0" }
+brado_nis = { path = "brado_nis", version = "1.0.0" }
+brado_renavam = { path = "brado_renavam", version = "1.0.0" }
+brado_certidao = { path = "brado_certidao", version = "1.0.0" }

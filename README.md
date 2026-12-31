@@ -28,7 +28,7 @@ cargo add brado
 Ou adicionar a linha a seguir no arquivo `Cargo.toml`:
 
 ```toml
-brado = "1.1.0"
+brado = "2.0.0"
 ```
 
 
